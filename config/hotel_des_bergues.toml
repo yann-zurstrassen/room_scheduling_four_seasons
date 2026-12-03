@@ -1,0 +1,75 @@
+# Four Seasons Hotel des Bergues Geneva — housekeeping allocation config.
+# Everything not set here falls back to the defaults in hkplan/config.py.
+# All numbers below are STARTING GUESSES to be tuned with the housekeeping team.
+
+[hotel]
+name = "Four Seasons Hotel des Bergues Geneva"
+inventory = "rooms_des_bergues.csv"   # PLACEHOLDER layout — replace with the real room list
+roster = "staff_roster.csv"           # team list, edited from the UI
+pins = "pins.csv"                     # standing pins, edited from the UI
+language = "fr"                       # sheet language: fr | en
+
+[rules]
+max_floors_per_attendant = 2
+linen_on_departure = true      # linen always changed between two guests
+linen_every_nights = 3         # and every 3rd night of the same stay
+shift_minutes = 450            # 7.5 h productive time for a full shift (time estimate only)
+shift_credits = 14             # credit quota for a full shift — TO CONFIRM with the hotel
+vip_skill_from_level = 2       # VIP2+ rooms only to attendants with skill "vip"
+require_vip_skill = true
+
+# Credit table — the workload unit used to balance attendants. TO CONFIRM with the hotel.
+# A room's credits = table value x room size_factor (or the inventory's per-room
+# `credits` column, if filled), + linen_extra if linen changed, + vip_extra[level].
+[credits]
+linen_extra = 0.0
+vip_extra = [0.0, 0.0, 0.25, 0.5]
+[credits.full]       # departure / vacant dirty
+room = 1.0
+suite = 2.0
+[credits.stayover]
+room = 0.5
+suite = 1.0
+[credits.check]      # vacant clean with arrival today
+room = 0.25
+suite = 0.25
+
+# Minutes: only used for the time estimate printed on the sheets.
+[minutes]
+linen_extra = 10
+vip_multiplier = [1.0, 1.15, 1.3, 1.5]   # service level 0..3
+[minutes.full]       # departure / vacant dirty
+room = 40
+suite = 70
+[minutes.stayover]
+room = 25
+suite = 40
+[minutes.check]      # vacant clean with arrival today
+room = 10
+suite = 15
+
+[weights]            # how hard to push each "equal share" rule
+credits = 30         # main rule: equal workload in credits
+credits_unit = 0.25
+suites = 2           # secondary: also spread suites / rooms evenly
+rooms = 2
+full = 8
+stayover = 8
+linen = 6
+vip = 4
+minutes = 0          # not balanced, display only
+minutes_unit = 15
+extra_floor = 3
+overload_per_minute = 0.5
+overload_per_credit = 20
+hard = 1000000     # must stay far above every balancing cost
+
+[solver]
+time_limit_s = 3
+seed = 42
+restarts = 4
+
+# Map the hotel's own PMS / handwritten codes here (added to the defaults).
+[status_codes]
+"C/O" = "departure"
+"DUE" = "arrival"

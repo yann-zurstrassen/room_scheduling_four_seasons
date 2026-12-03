@@ -1,0 +1,107 @@
+attendant_id,attendant,order,room,floor,category,task,linen,vip,flags,credits,minutes,pinned,status
+HK01,Ana,1,602,6,suite,check,0,3,arrival early_checkin vacant_clean,1.0,45.0,1,VC ARR VIP3 ECI
+HK01,Ana,2,601,6,suite,stayover,1,0,stayover,2.0,90.0,1,SO N3
+HK01,Ana,3,604,6,suite,stayover,0,0,stayover,1.4,56.0,1,SO N2
+HK01,Ana,4,605,6,suite,stayover,1,1,stayover,1.4,75.9,1,SO N6 VIP1
+HK02,Bruno,1,303,3,suite,stayover,0,0,stayover,1.0,40.0,0,SO N4
+HK02,Bruno,2,307,3,room,check,0,0,arrival vacant_clean,0.25,10.0,0,VC ARR
+HK02,Bruno,3,313,3,room,stayover,0,3,stayover,1.0,37.5,0,SO N4 VIP3
+HK02,Bruno,4,314,3,room,stayover,1,0,stayover,0.5,35.0,0,SO N6
+HK02,Bruno,5,504,5,suite,stayover,0,3,stayover,1.5,60.0,0,SO N1 VIP3
+HK02,Bruno,6,509,5,room,full,1,0,vacant_dirty,1.0,50.0,0,VD
+HK02,Bruno,7,513,5,room,full,1,2,arrival departure,1.25,65.0,0,DEP ARR VIP2
+HK02,Bruno,8,519,5,room,stayover,0,0,stayover,0.5,25.0,0,SO N1
+HK02,Bruno,9,520,5,room,full,1,0,arrival departure,1.0,50.0,0,DEP ARR
+HK02,Bruno,10,306,3,suite,full,1,0,departure late_checkout,2.0,80.0,0,DEP LCO
+HK03,Chiara,1,220,2,room,full,1,0,arrival departure early_checkin,1.0,50.0,0,DEP ARR ECI
+HK03,Chiara,2,610,6,suite,check,0,0,arrival early_checkin vacant_clean,0.25,15.0,0,VC ARR ECI
+HK03,Chiara,3,207,2,room,full,1,0,vacant_dirty,1.0,50.0,0,VD
+HK03,Chiara,4,210,2,room,stayover,1,0,stayover,0.5,35.0,0,SO N3
+HK03,Chiara,5,213,2,room,stayover,0,0,stayover,0.5,25.0,0,SO N2
+HK03,Chiara,6,215,2,room,stayover,0,0,stayover,0.5,25.0,0,SO N5
+HK03,Chiara,7,216,2,room,stayover,0,0,stayover,0.5,25.0,0,SO N1
+HK03,Chiara,8,217,2,room,full,1,0,departure,1.0,50.0,0,DEP
+HK03,Chiara,9,218,2,room,stayover,0,0,stayover,0.5,25.0,0,SO N5
+HK03,Chiara,10,608,6,suite,full,1,0,departure,2.8,108.0,0,DEP
+HK03,Chiara,11,609,6,suite,check,0,0,arrival vacant_clean,0.25,15.0,0,VC ARR
+HK03,Chiara,12,617,6,suite,check,0,0,arrival vacant_clean,0.25,15.0,0,VC ARR
+HK03,Chiara,13,614,6,suite,stayover,0,0,dnd stayover,1.0,40.0,0,SO N2 DND
+HK04,Dalia,1,201,2,suite,check,0,2,arrival vacant_clean,0.57,25.4,0,VC ARR VIP2
+HK04,Dalia,2,206,2,suite,full,1,0,departure,2.0,80.0,0,DEP
+HK04,Dalia,3,208,2,room,stayover,0,2,stayover,0.75,32.5,0,SO N2 VIP2
+HK04,Dalia,4,209,2,room,check,0,2,arrival vacant_clean,0.5,13.0,0,VC ARR VIP2
+HK04,Dalia,5,212,2,room,full,1,0,arrival departure,1.0,50.0,0,DEP ARR
+HK04,Dalia,6,214,2,room,stayover,0,3,stayover,1.0,37.5,0,SO N1 VIP3
+HK04,Dalia,7,503,5,suite,stayover,0,0,stayover,1.0,40.0,0,SO N2
+HK04,Dalia,8,505,5,suite,check,0,0,arrival vacant_clean,0.25,15.0,0,VC ARR
+HK04,Dalia,9,507,5,room,stayover,1,0,stayover,0.5,35.0,0,SO N3
+HK04,Dalia,10,508,5,room,stayover,0,0,stayover,0.5,25.0,0,SO N5
+HK04,Dalia,11,510,5,room,full,1,0,departure late_checkout,1.0,50.0,0,DEP LCO
+HK04,Dalia,12,514,5,room,full,1,0,arrival departure late_checkout,1.0,50.0,0,DEP ARR LCO
+HK05,Elif,1,211,2,room,full,1,0,arrival departure early_checkin,1.0,50.0,0,DEP ARR ECI
+HK05,Elif,2,219,2,room,check,0,0,arrival early_checkin vacant_clean,0.25,10.0,0,VC ARR ECI
+HK05,Elif,3,101,1,suite,stayover,0,1,no_linen stayover,1.3,59.8,1,SO N2 GREEN VIP1
+HK05,Elif,4,102,1,suite,full,1,0,departure,2.6,101.0,1,DEP
+HK05,Elif,5,103,1,room,full,1,0,arrival departure,1.0,50.0,0,DEP ARR
+HK05,Elif,6,108,1,room,full,1,0,arrival departure,1.0,50.0,0,DEP ARR
+HK05,Elif,7,110,1,room,stayover,0,0,stayover,0.5,25.0,0,SO N5
+HK05,Elif,8,117,1,room,stayover,0,1,stayover,0.5,28.7,0,SO N7 VIP1
+HK05,Elif,9,118,1,room,stayover,1,0,stayover,0.5,35.0,0,SO N3
+HK05,Elif,10,202,2,suite,stayover,0,0,stayover,1.3,52.0,0,SO N1
+HK06,Fatou,1,302,3,suite,stayover,0,1,stayover,1.3,59.8,0,SO N4 VIP1
+HK06,Fatou,2,308,3,room,stayover,0,0,stayover,0.5,25.0,0,SO N2
+HK06,Fatou,3,311,3,room,stayover,0,1,stayover,0.5,28.7,0,SO N2 VIP1
+HK06,Fatou,4,316,3,room,full,1,0,vacant_dirty,1.0,50.0,0,VD
+HK06,Fatou,5,317,3,room,check,0,0,arrival vacant_clean,0.25,10.0,0,VC ARR
+HK06,Fatou,6,402,4,suite,full,1,0,departure,2.6,101.0,0,DEP
+HK06,Fatou,7,407,4,room,full,1,0,departure,1.0,50.0,0,DEP
+HK06,Fatou,8,409,4,room,stayover,0,0,stayover,0.5,25.0,0,SO N4
+HK06,Fatou,9,411,4,room,full,1,0,departure,1.0,50.0,0,DEP
+HK06,Fatou,10,414,4,room,stayover,0,0,stayover,0.5,25.0,0,SO N4
+HK06,Fatou,11,416,4,room,stayover,0,0,stayover,0.5,25.0,0,SO N1
+HK06,Fatou,12,417,4,room,stayover,1,1,stayover,0.5,40.2,0,SO N6 VIP1
+HK07,Goran,1,107,1,room,full,1,0,departure,1.0,50.0,0,DEP
+HK07,Goran,2,109,1,room,stayover,0,1,no_linen stayover,0.5,28.7,0,SO N6 GREEN VIP1
+HK07,Goran,3,113,1,room,stayover,0,0,stayover,0.5,25.0,0,SO N4
+HK07,Goran,4,115,1,room,full,1,1,arrival departure,1.0,57.5,0,DEP ARR VIP1
+HK07,Goran,5,611,6,suite,stayover,0,0,stayover,1.0,40.0,0,SO N4
+HK07,Goran,6,612,6,suite,full,1,0,arrival departure,2.0,80.0,0,DEP ARR
+HK07,Goran,7,613,6,suite,full,1,0,departure,2.0,80.0,0,DEP
+HK07,Goran,8,616,6,suite,full,1,0,departure late_checkout,2.0,80.0,0,DEP LCO
+HK08,Hélène,1,104,1,room,full,1,0,departure,1.0,50.0,0,DEP
+HK08,Hélène,2,105,1,room,stayover,0,0,stayover,0.5,25.0,0,SO N5
+HK08,Hélène,3,111,1,room,stayover,0,0,stayover,0.5,25.0,0,SO N5
+HK08,Hélène,4,203,2,suite,stayover,0,0,stayover,1.0,40.0,0,SO N4
+HK08,Hélène,5,205,2,suite,stayover,0,0,stayover,1.0,40.0,0,SO N2
+HK08,Hélène,6,112,1,room,full,1,0,departure late_checkout,1.0,50.0,0,DEP LCO
+HK09,Inês,1,410,4,room,check,0,2,arrival early_checkin vacant_clean,0.5,13.0,0,VC ARR VIP2 ECI
+HK09,Inês,2,420,4,room,check,0,0,arrival early_checkin vacant_clean,0.25,10.0,0,VC ARR ECI
+HK09,Inês,3,405,4,suite,stayover,1,2,stayover,1.25,65.0,0,SO N6 VIP2
+HK09,Inês,4,408,4,room,stayover,0,2,stayover,0.75,32.5,0,SO N5 VIP2
+HK09,Inês,5,418,4,room,stayover,0,2,stayover,0.75,32.5,0,SO N2 VIP2
+HK09,Inês,6,606,6,suite,stayover,0,0,stayover,1.4,56.0,1,SO N5
+HK09,Inês,7,607,6,suite,full,1,0,departure,2.8,108.0,1,DEP
+HK09,Inês,8,615,6,suite,full,1,0,arrival departure,2.0,80.0,0,DEP ARR
+HK09,Inês,9,412,4,room,stayover,0,0,dnd stayover,0.5,25.0,0,SO N5 DND
+HK10,Jonas,1,406,4,suite,stayover,0,0,stayover,1.0,40.0,0,SO N7
+HK10,Jonas,2,413,4,room,stayover,0,0,no_linen stayover,0.5,25.0,0,SO N6 GREEN
+HK10,Jonas,3,415,4,room,full,1,1,arrival departure,1.0,57.5,0,DEP ARR VIP1
+HK10,Jonas,4,501,5,suite,stayover,0,0,stayover,1.3,52.0,0,SO N1
+HK10,Jonas,5,502,5,suite,stayover,0,1,stayover,1.3,59.8,0,SO N1 VIP1
+HK10,Jonas,6,506,5,suite,stayover,1,0,stayover,1.0,50.0,0,SO N3
+HK10,Jonas,7,511,5,room,full,1,0,departure,1.0,50.0,0,DEP
+HK10,Jonas,8,512,5,room,stayover,0,1,stayover,0.5,28.7,0,SO N7 VIP1
+HK10,Jonas,9,516,5,room,stayover,0,0,stayover,0.5,25.0,0,SO N7
+HK10,Jonas,10,517,5,room,full,1,0,arrival departure,1.0,50.0,0,DEP ARR
+HK10,Jonas,11,518,5,room,full,1,0,vacant_dirty,1.0,50.0,0,VD
+HK11,Kenza,1,305,3,suite,stayover,0,1,stayover,1.0,46.0,0,SO N2 VIP1
+HK11,Kenza,2,309,3,room,full,1,0,departure,1.0,50.0,0,DEP
+HK11,Kenza,3,310,3,room,check,0,1,arrival vacant_clean,0.25,11.5,0,VC ARR VIP1
+HK11,Kenza,4,315,3,room,full,1,0,arrival departure,1.0,50.0,0,DEP ARR
+HK11,Kenza,5,318,3,room,stayover,0,0,stayover,0.5,25.0,0,SO N1
+HK11,Kenza,6,319,3,room,stayover,0,1,stayover,0.5,28.7,0,SO N2 VIP1
+HK11,Kenza,7,320,3,room,stayover,0,0,stayover,0.5,25.0,0,SO N7
+HK11,Kenza,8,401,4,suite,stayover,0,0,stayover,1.3,52.0,0,SO N1
+HK11,Kenza,9,403,4,suite,full,1,0,departure,2.0,80.0,0,DEP
+HK11,Kenza,10,404,4,suite,stayover,1,0,stayover,1.0,50.0,0,SO N3
+HK11,Kenza,11,419,4,room,full,1,0,departure,1.0,50.0,0,DEP

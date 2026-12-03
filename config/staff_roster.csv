@@ -1,0 +1,12 @@
+id,name,capacity,skills,max_floors,floors
+HK01,Ana,1,vip,,
+HK02,Bruno,1,vip,,
+HK03,Chiara,1,,,
+HK04,Dalia,1,vip,,
+HK05,Elif,1,,,
+HK06,Fatou,1,,,
+HK07,Goran,1,,,
+HK08,Hélène,0.5,,,1 2
+HK09,Inês,1,vip,,
+HK10,Jonas,1,,,
+HK11,Kenza,1,,,

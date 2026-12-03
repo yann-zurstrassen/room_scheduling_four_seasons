@@ -1,0 +1,1951 @@
+{
+  "date": "2026-12-03",
+  "cost": 6857.907,
+  "warnings": [
+    "Elif: pinned rooms alone are 13.4 credits, above the fair share of 10.1 — others get less."
+  ],
+  "attendants": [
+    {
+      "id": "HK01",
+      "name": "Ana",
+      "fixed_shift": true,
+      "metrics": {
+        "suites": 4.0,
+        "rooms": 0.0,
+        "full": 0.0,
+        "stayover": 3.0,
+        "linen": 2.0,
+        "vip": 4.0,
+        "minutes": 266.9,
+        "credits": 5.8,
+        "floors": 1
+      },
+      "fair_share": {
+        "suites": 4.0,
+        "rooms": 0.0,
+        "full": 0.0,
+        "stayover": 3.0,
+        "linen": 2.0,
+        "vip": 4.0,
+        "minutes": 266.9,
+        "credits": 5.8
+      },
+      "rooms": [
+        {
+          "order": 1,
+          "room": "602",
+          "floor": 6,
+          "category": "suite",
+          "task": "check",
+          "linen": false,
+          "vip": 3,
+          "flags": [
+            "arrival",
+            "early_checkin",
+            "vacant_clean"
+          ],
+          "credits": 1.0,
+          "pinned": true,
+          "minutes": 45.0
+        },
+        {
+          "order": 2,
+          "room": "601",
+          "floor": 6,
+          "category": "suite",
+          "task": "stayover",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 2.0,
+          "pinned": true,
+          "minutes": 90.0
+        },
+        {
+          "order": 3,
+          "room": "604",
+          "floor": 6,
+          "category": "suite",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.4,
+          "pinned": true,
+          "minutes": 56.0
+        },
+        {
+          "order": 4,
+          "room": "605",
+          "floor": 6,
+          "category": "suite",
+          "task": "stayover",
+          "linen": true,
+          "vip": 1,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.4,
+          "pinned": true,
+          "minutes": 75.9
+        }
+      ]
+    },
+    {
+      "id": "HK02",
+      "name": "Bruno",
+      "fixed_shift": false,
+      "metrics": {
+        "suites": 3.0,
+        "rooms": 8.0,
+        "full": 3.0,
+        "stayover": 6.0,
+        "linen": 4.0,
+        "vip": 9.0,
+        "minutes": 428.0,
+        "credits": 9.8,
+        "floors": 2
+      },
+      "fair_share": {
+        "suites": 3.68,
+        "rooms": 7.05,
+        "full": 3.89,
+        "stayover": 5.58,
+        "linen": 4.74,
+        "vip": 4.0,
+        "minutes": 461.53,
+        "credits": 10.06
+      },
+      "rooms": [
+        {
+          "order": 1,
+          "room": "410",
+          "floor": 4,
+          "category": "room",
+          "task": "check",
+          "linen": false,
+          "vip": 2,
+          "flags": [
+            "arrival",
+            "early_checkin",
+            "vacant_clean"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 13.0
+        },
+        {
+          "order": 2,
+          "room": "307",
+          "floor": 3,
+          "category": "room",
+          "task": "check",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "arrival",
+            "vacant_clean"
+          ],
+          "credits": 0.25,
+          "pinned": false,
+          "minutes": 10.0
+        },
+        {
+          "order": 3,
+          "room": "313",
+          "floor": 3,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 3,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 37.5
+        },
+        {
+          "order": 4,
+          "room": "320",
+          "floor": 3,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 25.0
+        },
+        {
+          "order": 5,
+          "room": "403",
+          "floor": 4,
+          "category": "suite",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "departure"
+          ],
+          "credits": 2.0,
+          "pinned": false,
+          "minutes": 80.0
+        },
+        {
+          "order": 6,
+          "room": "405",
+          "floor": 4,
+          "category": "suite",
+          "task": "stayover",
+          "linen": true,
+          "vip": 2,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.25,
+          "pinned": false,
+          "minutes": 65.0
+        },
+        {
+          "order": 7,
+          "room": "406",
+          "floor": 4,
+          "category": "suite",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 40.0
+        },
+        {
+          "order": 8,
+          "room": "408",
+          "floor": 4,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 2,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.75,
+          "pinned": false,
+          "minutes": 32.5
+        },
+        {
+          "order": 9,
+          "room": "411",
+          "floor": 4,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "departure"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        },
+        {
+          "order": 10,
+          "room": "413",
+          "floor": 4,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "no_linen",
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 25.0
+        },
+        {
+          "order": 11,
+          "room": "419",
+          "floor": 4,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "departure"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        }
+      ]
+    },
+    {
+      "id": "HK03",
+      "name": "Chiara",
+      "fixed_shift": false,
+      "metrics": {
+        "suites": 4.0,
+        "rooms": 8.0,
+        "full": 4.0,
+        "stayover": 6.0,
+        "linen": 5.0,
+        "vip": 2.0,
+        "minutes": 463.3,
+        "credits": 9.6,
+        "floors": 2
+      },
+      "fair_share": {
+        "suites": 3.68,
+        "rooms": 7.05,
+        "full": 3.89,
+        "stayover": 5.58,
+        "linen": 4.74,
+        "vip": 4.0,
+        "minutes": 461.53,
+        "credits": 10.06
+      },
+      "rooms": [
+        {
+          "order": 1,
+          "room": "310",
+          "floor": 3,
+          "category": "room",
+          "task": "check",
+          "linen": false,
+          "vip": 1,
+          "flags": [
+            "arrival",
+            "vacant_clean"
+          ],
+          "credits": 0.25,
+          "pinned": false,
+          "minutes": 11.5
+        },
+        {
+          "order": 2,
+          "room": "501",
+          "floor": 5,
+          "category": "suite",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.3,
+          "pinned": false,
+          "minutes": 52.0
+        },
+        {
+          "order": 3,
+          "room": "502",
+          "floor": 5,
+          "category": "suite",
+          "task": "stayover",
+          "linen": false,
+          "vip": 1,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.3,
+          "pinned": false,
+          "minutes": 59.8
+        },
+        {
+          "order": 4,
+          "room": "503",
+          "floor": 5,
+          "category": "suite",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 40.0
+        },
+        {
+          "order": 5,
+          "room": "505",
+          "floor": 5,
+          "category": "suite",
+          "task": "check",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "arrival",
+            "vacant_clean"
+          ],
+          "credits": 0.25,
+          "pinned": false,
+          "minutes": 15.0
+        },
+        {
+          "order": 6,
+          "room": "507",
+          "floor": 5,
+          "category": "room",
+          "task": "stayover",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 35.0
+        },
+        {
+          "order": 7,
+          "room": "508",
+          "floor": 5,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 25.0
+        },
+        {
+          "order": 8,
+          "room": "509",
+          "floor": 5,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "vacant_dirty"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        },
+        {
+          "order": 9,
+          "room": "516",
+          "floor": 5,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 25.0
+        },
+        {
+          "order": 10,
+          "room": "517",
+          "floor": 5,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "arrival",
+            "departure"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        },
+        {
+          "order": 11,
+          "room": "518",
+          "floor": 5,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "vacant_dirty"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        },
+        {
+          "order": 12,
+          "room": "520",
+          "floor": 5,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "arrival",
+            "departure"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        }
+      ]
+    },
+    {
+      "id": "HK04",
+      "name": "Dalia",
+      "fixed_shift": false,
+      "metrics": {
+        "suites": 4.0,
+        "rooms": 6.0,
+        "full": 3.0,
+        "stayover": 6.0,
+        "linen": 5.0,
+        "vip": 7.0,
+        "minutes": 444.5,
+        "credits": 9.6,
+        "floors": 2
+      },
+      "fair_share": {
+        "suites": 3.68,
+        "rooms": 7.05,
+        "full": 3.89,
+        "stayover": 5.58,
+        "linen": 4.74,
+        "vip": 4.0,
+        "minutes": 461.53,
+        "credits": 10.06
+      },
+      "rooms": [
+        {
+          "order": 1,
+          "room": "420",
+          "floor": 4,
+          "category": "room",
+          "task": "check",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "arrival",
+            "early_checkin",
+            "vacant_clean"
+          ],
+          "credits": 0.25,
+          "pinned": false,
+          "minutes": 10.0
+        },
+        {
+          "order": 2,
+          "room": "401",
+          "floor": 4,
+          "category": "suite",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.3,
+          "pinned": false,
+          "minutes": 52.0
+        },
+        {
+          "order": 3,
+          "room": "404",
+          "floor": 4,
+          "category": "suite",
+          "task": "stayover",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        },
+        {
+          "order": 4,
+          "room": "407",
+          "floor": 4,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "departure"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        },
+        {
+          "order": 5,
+          "room": "418",
+          "floor": 4,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 2,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.75,
+          "pinned": false,
+          "minutes": 32.5
+        },
+        {
+          "order": 6,
+          "room": "504",
+          "floor": 5,
+          "category": "suite",
+          "task": "stayover",
+          "linen": false,
+          "vip": 3,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.5,
+          "pinned": false,
+          "minutes": 60.0
+        },
+        {
+          "order": 7,
+          "room": "506",
+          "floor": 5,
+          "category": "suite",
+          "task": "stayover",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        },
+        {
+          "order": 8,
+          "room": "511",
+          "floor": 5,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "departure"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        },
+        {
+          "order": 9,
+          "room": "513",
+          "floor": 5,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 2,
+          "flags": [
+            "arrival",
+            "departure"
+          ],
+          "credits": 1.25,
+          "pinned": false,
+          "minutes": 65.0
+        },
+        {
+          "order": 10,
+          "room": "412",
+          "floor": 4,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "dnd",
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 25.0
+        }
+      ]
+    },
+    {
+      "id": "HK05",
+      "name": "Elif",
+      "fixed_shift": false,
+      "metrics": {
+        "suites": 2.0,
+        "rooms": 13.0,
+        "full": 7.0,
+        "stayover": 8.0,
+        "linen": 8.0,
+        "vip": 4.0,
+        "minutes": 660.7,
+        "credits": 13.4,
+        "floors": 1
+      },
+      "fair_share": {
+        "suites": 3.68,
+        "rooms": 7.05,
+        "full": 3.89,
+        "stayover": 5.58,
+        "linen": 4.74,
+        "vip": 4.0,
+        "minutes": 461.53,
+        "credits": 10.06
+      },
+      "rooms": [
+        {
+          "order": 1,
+          "room": "101",
+          "floor": 1,
+          "category": "suite",
+          "task": "stayover",
+          "linen": false,
+          "vip": 1,
+          "flags": [
+            "no_linen",
+            "stayover"
+          ],
+          "credits": 1.3,
+          "pinned": true,
+          "minutes": 59.8
+        },
+        {
+          "order": 2,
+          "room": "102",
+          "floor": 1,
+          "category": "suite",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "departure"
+          ],
+          "credits": 2.6,
+          "pinned": true,
+          "minutes": 101.0
+        },
+        {
+          "order": 3,
+          "room": "103",
+          "floor": 1,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "arrival",
+            "departure"
+          ],
+          "credits": 1.0,
+          "pinned": true,
+          "minutes": 50.0
+        },
+        {
+          "order": 4,
+          "room": "104",
+          "floor": 1,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "departure"
+          ],
+          "credits": 1.0,
+          "pinned": true,
+          "minutes": 50.0
+        },
+        {
+          "order": 5,
+          "room": "105",
+          "floor": 1,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": true,
+          "minutes": 25.0
+        },
+        {
+          "order": 6,
+          "room": "107",
+          "floor": 1,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "departure"
+          ],
+          "credits": 1.0,
+          "pinned": true,
+          "minutes": 50.0
+        },
+        {
+          "order": 7,
+          "room": "108",
+          "floor": 1,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "arrival",
+            "departure"
+          ],
+          "credits": 1.0,
+          "pinned": true,
+          "minutes": 50.0
+        },
+        {
+          "order": 8,
+          "room": "109",
+          "floor": 1,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 1,
+          "flags": [
+            "no_linen",
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": true,
+          "minutes": 28.7
+        },
+        {
+          "order": 9,
+          "room": "110",
+          "floor": 1,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": true,
+          "minutes": 25.0
+        },
+        {
+          "order": 10,
+          "room": "111",
+          "floor": 1,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": true,
+          "minutes": 25.0
+        },
+        {
+          "order": 11,
+          "room": "113",
+          "floor": 1,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": true,
+          "minutes": 25.0
+        },
+        {
+          "order": 12,
+          "room": "115",
+          "floor": 1,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 1,
+          "flags": [
+            "arrival",
+            "departure"
+          ],
+          "credits": 1.0,
+          "pinned": true,
+          "minutes": 57.5
+        },
+        {
+          "order": 13,
+          "room": "117",
+          "floor": 1,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 1,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": true,
+          "minutes": 28.7
+        },
+        {
+          "order": 14,
+          "room": "118",
+          "floor": 1,
+          "category": "room",
+          "task": "stayover",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": true,
+          "minutes": 35.0
+        },
+        {
+          "order": 15,
+          "room": "112",
+          "floor": 1,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "departure",
+            "late_checkout"
+          ],
+          "credits": 1.0,
+          "pinned": true,
+          "minutes": 50.0
+        }
+      ]
+    },
+    {
+      "id": "HK06",
+      "name": "Fatou",
+      "fixed_shift": false,
+      "metrics": {
+        "suites": 3.0,
+        "rooms": 7.0,
+        "full": 5.0,
+        "stayover": 5.0,
+        "linen": 5.0,
+        "vip": 0.0,
+        "minutes": 447.0,
+        "credits": 9.8,
+        "floors": 2
+      },
+      "fair_share": {
+        "suites": 3.68,
+        "rooms": 7.05,
+        "full": 3.89,
+        "stayover": 5.58,
+        "linen": 4.74,
+        "vip": 4.0,
+        "minutes": 461.53,
+        "credits": 10.06
+      },
+      "rooms": [
+        {
+          "order": 1,
+          "room": "211",
+          "floor": 2,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "arrival",
+            "departure",
+            "early_checkin"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        },
+        {
+          "order": 2,
+          "room": "220",
+          "floor": 2,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "arrival",
+            "departure",
+            "early_checkin"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        },
+        {
+          "order": 3,
+          "room": "202",
+          "floor": 2,
+          "category": "suite",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.3,
+          "pinned": false,
+          "minutes": 52.0
+        },
+        {
+          "order": 4,
+          "room": "205",
+          "floor": 2,
+          "category": "suite",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 40.0
+        },
+        {
+          "order": 5,
+          "room": "207",
+          "floor": 2,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "vacant_dirty"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        },
+        {
+          "order": 6,
+          "room": "213",
+          "floor": 2,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 25.0
+        },
+        {
+          "order": 7,
+          "room": "215",
+          "floor": 2,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 25.0
+        },
+        {
+          "order": 8,
+          "room": "216",
+          "floor": 2,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 25.0
+        },
+        {
+          "order": 9,
+          "room": "217",
+          "floor": 2,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "departure"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        },
+        {
+          "order": 10,
+          "room": "615",
+          "floor": 6,
+          "category": "suite",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "arrival",
+            "departure"
+          ],
+          "credits": 2.0,
+          "pinned": false,
+          "minutes": 80.0
+        }
+      ]
+    },
+    {
+      "id": "HK07",
+      "name": "Goran",
+      "fixed_shift": false,
+      "metrics": {
+        "suites": 5.0,
+        "rooms": 6.0,
+        "full": 4.0,
+        "stayover": 5.0,
+        "linen": 4.0,
+        "vip": 2.0,
+        "minutes": 450.4,
+        "credits": 9.8,
+        "floors": 2
+      },
+      "fair_share": {
+        "suites": 3.68,
+        "rooms": 7.05,
+        "full": 3.89,
+        "stayover": 5.58,
+        "linen": 4.74,
+        "vip": 4.0,
+        "minutes": 461.53,
+        "credits": 10.06
+      },
+      "rooms": [
+        {
+          "order": 1,
+          "room": "610",
+          "floor": 6,
+          "category": "suite",
+          "task": "check",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "arrival",
+            "early_checkin",
+            "vacant_clean"
+          ],
+          "credits": 0.25,
+          "pinned": false,
+          "minutes": 15.0
+        },
+        {
+          "order": 2,
+          "room": "308",
+          "floor": 3,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 25.0
+        },
+        {
+          "order": 3,
+          "room": "309",
+          "floor": 3,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "departure"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        },
+        {
+          "order": 4,
+          "room": "311",
+          "floor": 3,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 1,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 28.7
+        },
+        {
+          "order": 5,
+          "room": "315",
+          "floor": 3,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "arrival",
+            "departure"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        },
+        {
+          "order": 6,
+          "room": "316",
+          "floor": 3,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "vacant_dirty"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        },
+        {
+          "order": 7,
+          "room": "319",
+          "floor": 3,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 1,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 28.7
+        },
+        {
+          "order": 8,
+          "room": "608",
+          "floor": 6,
+          "category": "suite",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "departure"
+          ],
+          "credits": 2.8,
+          "pinned": false,
+          "minutes": 108.0
+        },
+        {
+          "order": 9,
+          "room": "609",
+          "floor": 6,
+          "category": "suite",
+          "task": "check",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "arrival",
+            "vacant_clean"
+          ],
+          "credits": 0.25,
+          "pinned": false,
+          "minutes": 15.0
+        },
+        {
+          "order": 10,
+          "room": "611",
+          "floor": 6,
+          "category": "suite",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 40.0
+        },
+        {
+          "order": 11,
+          "room": "614",
+          "floor": 6,
+          "category": "suite",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "dnd",
+            "stayover"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 40.0
+        }
+      ]
+    },
+    {
+      "id": "HK08",
+      "name": "Hélène",
+      "fixed_shift": false,
+      "metrics": {
+        "suites": 2.0,
+        "rooms": 3.0,
+        "full": 2.0,
+        "stayover": 2.0,
+        "linen": 2.0,
+        "vip": 0.0,
+        "minutes": 205.0,
+        "credits": 4.8,
+        "floors": 1
+      },
+      "fair_share": {
+        "suites": 1.84,
+        "rooms": 3.53,
+        "full": 1.95,
+        "stayover": 2.79,
+        "linen": 2.37,
+        "vip": 2.0,
+        "minutes": 230.76,
+        "credits": 5.03
+      },
+      "rooms": [
+        {
+          "order": 1,
+          "room": "219",
+          "floor": 2,
+          "category": "room",
+          "task": "check",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "arrival",
+            "early_checkin",
+            "vacant_clean"
+          ],
+          "credits": 0.25,
+          "pinned": false,
+          "minutes": 10.0
+        },
+        {
+          "order": 2,
+          "room": "203",
+          "floor": 2,
+          "category": "suite",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 40.0
+        },
+        {
+          "order": 3,
+          "room": "206",
+          "floor": 2,
+          "category": "suite",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "departure"
+          ],
+          "credits": 2.0,
+          "pinned": false,
+          "minutes": 80.0
+        },
+        {
+          "order": 4,
+          "room": "212",
+          "floor": 2,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "arrival",
+            "departure"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        },
+        {
+          "order": 5,
+          "room": "218",
+          "floor": 2,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 25.0
+        }
+      ]
+    },
+    {
+      "id": "HK09",
+      "name": "Inês",
+      "fixed_shift": false,
+      "metrics": {
+        "suites": 5.0,
+        "rooms": 4.0,
+        "full": 2.0,
+        "stayover": 4.0,
+        "linen": 3.0,
+        "vip": 9.0,
+        "minutes": 402.4,
+        "credits": 9.8,
+        "floors": 2
+      },
+      "fair_share": {
+        "suites": 3.68,
+        "rooms": 7.05,
+        "full": 3.89,
+        "stayover": 5.58,
+        "linen": 4.74,
+        "vip": 4.0,
+        "minutes": 461.53,
+        "credits": 10.06
+      },
+      "rooms": [
+        {
+          "order": 1,
+          "room": "201",
+          "floor": 2,
+          "category": "suite",
+          "task": "check",
+          "linen": false,
+          "vip": 2,
+          "flags": [
+            "arrival",
+            "vacant_clean"
+          ],
+          "credits": 0.57,
+          "pinned": false,
+          "minutes": 25.4
+        },
+        {
+          "order": 2,
+          "room": "208",
+          "floor": 2,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 2,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.75,
+          "pinned": false,
+          "minutes": 32.5
+        },
+        {
+          "order": 3,
+          "room": "209",
+          "floor": 2,
+          "category": "room",
+          "task": "check",
+          "linen": false,
+          "vip": 2,
+          "flags": [
+            "arrival",
+            "vacant_clean"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 13.0
+        },
+        {
+          "order": 4,
+          "room": "210",
+          "floor": 2,
+          "category": "room",
+          "task": "stayover",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 35.0
+        },
+        {
+          "order": 5,
+          "room": "214",
+          "floor": 2,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 3,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 37.5
+        },
+        {
+          "order": 6,
+          "room": "606",
+          "floor": 6,
+          "category": "suite",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.4,
+          "pinned": true,
+          "minutes": 56.0
+        },
+        {
+          "order": 7,
+          "room": "607",
+          "floor": 6,
+          "category": "suite",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "departure"
+          ],
+          "credits": 2.8,
+          "pinned": true,
+          "minutes": 108.0
+        },
+        {
+          "order": 8,
+          "room": "612",
+          "floor": 6,
+          "category": "suite",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "arrival",
+            "departure"
+          ],
+          "credits": 2.0,
+          "pinned": false,
+          "minutes": 80.0
+        },
+        {
+          "order": 9,
+          "room": "617",
+          "floor": 6,
+          "category": "suite",
+          "task": "check",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "arrival",
+            "vacant_clean"
+          ],
+          "credits": 0.25,
+          "pinned": false,
+          "minutes": 15.0
+        }
+      ]
+    },
+    {
+      "id": "HK10",
+      "name": "Jonas",
+      "fixed_shift": false,
+      "metrics": {
+        "suites": 4.0,
+        "rooms": 7.0,
+        "full": 3.0,
+        "stayover": 7.0,
+        "linen": 4.0,
+        "vip": 3.0,
+        "minutes": 449.5,
+        "credits": 9.6,
+        "floors": 2
+      },
+      "fair_share": {
+        "suites": 3.68,
+        "rooms": 7.05,
+        "full": 3.89,
+        "stayover": 5.58,
+        "linen": 4.74,
+        "vip": 4.0,
+        "minutes": 461.53,
+        "credits": 10.06
+      },
+      "rooms": [
+        {
+          "order": 1,
+          "room": "302",
+          "floor": 3,
+          "category": "suite",
+          "task": "stayover",
+          "linen": false,
+          "vip": 1,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.3,
+          "pinned": false,
+          "minutes": 59.8
+        },
+        {
+          "order": 2,
+          "room": "303",
+          "floor": 3,
+          "category": "suite",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 40.0
+        },
+        {
+          "order": 3,
+          "room": "305",
+          "floor": 3,
+          "category": "suite",
+          "task": "stayover",
+          "linen": false,
+          "vip": 1,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 46.0
+        },
+        {
+          "order": 4,
+          "room": "314",
+          "floor": 3,
+          "category": "room",
+          "task": "stayover",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 35.0
+        },
+        {
+          "order": 5,
+          "room": "317",
+          "floor": 3,
+          "category": "room",
+          "task": "check",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "arrival",
+            "vacant_clean"
+          ],
+          "credits": 0.25,
+          "pinned": false,
+          "minutes": 10.0
+        },
+        {
+          "order": 6,
+          "room": "318",
+          "floor": 3,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 25.0
+        },
+        {
+          "order": 7,
+          "room": "512",
+          "floor": 5,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 1,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 28.7
+        },
+        {
+          "order": 8,
+          "room": "519",
+          "floor": 5,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 25.0
+        },
+        {
+          "order": 9,
+          "room": "306",
+          "floor": 3,
+          "category": "suite",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "departure",
+            "late_checkout"
+          ],
+          "credits": 2.0,
+          "pinned": false,
+          "minutes": 80.0
+        },
+        {
+          "order": 10,
+          "room": "510",
+          "floor": 5,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "departure",
+            "late_checkout"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        },
+        {
+          "order": 11,
+          "room": "514",
+          "floor": 5,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "arrival",
+            "departure",
+            "late_checkout"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 50.0
+        }
+      ]
+    },
+    {
+      "id": "HK11",
+      "name": "Kenza",
+      "fixed_shift": false,
+      "metrics": {
+        "suites": 3.0,
+        "rooms": 5.0,
+        "full": 4.0,
+        "stayover": 4.0,
+        "linen": 5.0,
+        "vip": 2.0,
+        "minutes": 433.7,
+        "credits": 9.6,
+        "floors": 2
+      },
+      "fair_share": {
+        "suites": 3.68,
+        "rooms": 7.05,
+        "full": 3.89,
+        "stayover": 5.58,
+        "linen": 4.74,
+        "vip": 4.0,
+        "minutes": 461.53,
+        "credits": 10.06
+      },
+      "rooms": [
+        {
+          "order": 1,
+          "room": "402",
+          "floor": 4,
+          "category": "suite",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "departure"
+          ],
+          "credits": 2.6,
+          "pinned": false,
+          "minutes": 101.0
+        },
+        {
+          "order": 2,
+          "room": "409",
+          "floor": 4,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 25.0
+        },
+        {
+          "order": 3,
+          "room": "414",
+          "floor": 4,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 25.0
+        },
+        {
+          "order": 4,
+          "room": "415",
+          "floor": 4,
+          "category": "room",
+          "task": "full",
+          "linen": true,
+          "vip": 1,
+          "flags": [
+            "arrival",
+            "departure"
+          ],
+          "credits": 1.0,
+          "pinned": false,
+          "minutes": 57.5
+        },
+        {
+          "order": 5,
+          "room": "416",
+          "floor": 4,
+          "category": "room",
+          "task": "stayover",
+          "linen": false,
+          "vip": 0,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 25.0
+        },
+        {
+          "order": 6,
+          "room": "417",
+          "floor": 4,
+          "category": "room",
+          "task": "stayover",
+          "linen": true,
+          "vip": 1,
+          "flags": [
+            "stayover"
+          ],
+          "credits": 0.5,
+          "pinned": false,
+          "minutes": 40.2
+        },
+        {
+          "order": 7,
+          "room": "613",
+          "floor": 6,
+          "category": "suite",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "departure"
+          ],
+          "credits": 2.0,
+          "pinned": false,
+          "minutes": 80.0
+        },
+        {
+          "order": 8,
+          "room": "616",
+          "floor": 6,
+          "category": "suite",
+          "task": "full",
+          "linen": true,
+          "vip": 0,
+          "flags": [
+            "departure",
+            "late_checkout"
+          ],
+          "credits": 2.0,
+          "pinned": false,
+          "minutes": 80.0
+        }
+      ]
+    }
+  ]
+}

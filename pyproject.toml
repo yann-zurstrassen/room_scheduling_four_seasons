@@ -1,0 +1,19 @@
+[project]
+name = "hkplan"
+version = "0.1.0"
+description = "Housekeeping room-attendant allocation and printable daily sheets. No guest data."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+hkplan = "hkplan.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["hkplan"]
+
+[tool.setuptools.package-data]
+hkplan = ["ui.html"]
