@@ -1,0 +1,25 @@
+PLANIFICATEUR HOUSEKEEPING — mode d'emploi
+==========================================
+
+1. Ouvrir
+   Double-cliquez sur « Planificateur housekeeping.html ».
+   Il s'ouvre dans le navigateur (Edge, Chrome, Safari ou Firefox).
+   Rien à installer, pas besoin d'internet.
+
+2. Essayer en 1 minute
+   Onglet « 2. Chambres » → bouton « 🎲 Exemple de test »
+   Onglet « 3. Planning » → « Générer le planning » → « Imprimer les feuilles »
+
+3. Utilisation normale, chaque matin
+   1. Équipe : cocher les personnes présentes.
+   2. Chambres : choisir un statut (Départ, Recouche…) puis toucher les chambres.
+      « Reprendre la veille » repart des statuts d'hier.
+   3. Planning : générer, déplacer une chambre si besoin (la toucher), imprimer.
+
+Confidentialité
+   Aucune donnée client : seulement des numéros de chambre et des statuts.
+   Rien n'est envoyé sur internet : tout reste dans le navigateur de cet ordinateur.
+   (Effacer l'historique du navigateur efface aussi les données saisies.)
+
+Version de test : la liste des chambres, l'équipe et les crédits sont des exemples
+à remplacer par ceux de l'hôtel.

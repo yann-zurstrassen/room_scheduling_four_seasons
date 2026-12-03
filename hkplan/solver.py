@@ -49,13 +49,15 @@ class Plan:
     tasks: list[Task]
     assignment: dict[str, list[Task]]  # attendant id -> ordered route
     metrics: dict[str, dict[str, float]]  # attendant id -> metric -> value
-    targets: dict[str, dict[str, float]]
+    targets: dict[str, dict[str, float]]  # fair share before rolling-fairness correction
     cost: float
     warnings: list[str] = field(default_factory=list)
+    balance: dict[str, dict[str, float]] = field(default_factory=dict)  # past surplus (+) / deficit (-)
+    adjust: dict[str, dict[str, float]] = field(default_factory=dict)  # correction applied today
 
 
 class Solver:
-    def __init__(self, tasks: list[Task], staff: list[Attendant], cfg: dict):
+    def __init__(self, tasks: list[Task], staff: list[Attendant], cfg: dict, balances=None):
         self.tasks, self.staff, self.cfg = tasks, staff, cfg
         rules, w = cfg["rules"], cfg["weights"]
         self.warnings: list[str] = []
@@ -93,6 +95,8 @@ class Solver:
             fixed_vec[i] if s.fixed else [pool[k] * caps[i] / C for k in range(K)]
             for i, s in enumerate(staff)
         ]
+        self.fair = [row[:] for row in self.targets]
+        self._apply_balances(balances or {}, caps)
         self.maxf = [s.max_floors or int(rules["max_floors_per_attendant"]) for s in staff]
         self.shift = [base * s.capacity for s in staff]
 
@@ -122,6 +126,40 @@ class Solver:
         self.rng = random.Random(cfg["solver"]["seed"])
         self.hs = 1.0  # hard-penalty scale; ramped up during annealing
         self.n = n
+
+    def _apply_balances(self, balances: dict, caps: list[float]):
+        """Rolling fairness: shift today's targets against each person's past imbalance.
+
+        balance > 0 means they did more than their fair share recently, so today's
+        target goes down (and someone else's up). Corrections are capped per day,
+        scaled by capacity, and sum to zero, so the day's total is unchanged."""
+        fc = self.cfg.get("fairness", {})
+        carry = float(fc.get("carry", 0) or 0)
+        self.balance = {s.id: {} for s in self.staff}
+        self.adjust = {s.id: {} for s in self.staff}
+        flex = [i for i, s in enumerate(self.staff) if not s.fixed]
+        if carry <= 0 or len(flex) < 2 or not isinstance(balances, dict):
+            return
+        for m, cap in (fc.get("max_daily") or {}).items():
+            if m not in METRICS:
+                continue
+            k = METRICS.index(m)
+            raw = {}
+            for i in flex:
+                try:
+                    b = float((balances.get(self.staff[i].id) or {}).get(m, 0) or 0)
+                except (TypeError, ValueError, AttributeError):
+                    b = 0.0
+                if not math.isfinite(b):
+                    b = 0.0
+                self.balance[self.staff[i].id][m] = b
+                lim = float(cap) * caps[i]
+                raw[i] = max(-lim, min(lim, -carry * b))
+            mean = sum(raw.values()) / sum(caps[i] for i in flex)
+            for i in flex:
+                a = raw[i] - caps[i] * mean
+                self.targets[i][k] = max(0.0, self.targets[i][k] + a)
+                self.adjust[self.staff[i].id][m] = a
 
     # ---- cost -------------------------------------------------------------
     def term(self, i: int, vec, nfloors: int, pen: float) -> float:
@@ -352,7 +390,7 @@ class Solver:
                     m[k] += v
             m["floors"] = len({t.room.floor for t in routes[s.id]})
             metrics[s.id] = m
-            targets[s.id] = dict(zip(METRICS, self.targets[i]))
+            targets[s.id] = dict(zip(METRICS, self.fair[i]))
         warnings = list(self.warnings)
         vip_from = int(self.cfg["rules"]["vip_skill_from_level"])
         for i, s in enumerate(self.staff):
@@ -361,7 +399,7 @@ class Solver:
                 warnings.append(f"{s.name}: {int(m['floors'])} floors (max {self.maxf[i]}).")
             if not s.fixed:
                 pinned = sum(t.credits for t in routes[s.id] if t.locked_to)
-                share = self.targets[i][CR]
+                share = self.fair[i][CR]
                 if pinned > share + 0.5:
                     warnings.append(
                         f"{s.name}: pinned rooms alone are {pinned:g} credits, above the fair "
@@ -384,10 +422,11 @@ class Solver:
                     and self.cfg["rules"]["require_vip_skill"]
                 ):
                     warnings.append(f"{s.name}: VIP{t.vip} room {t.room.number} without VIP skill.")
-        return Plan(self.staff, self.tasks, routes, metrics, targets, cost, warnings)
+        return Plan(self.staff, self.tasks, routes, metrics, targets, cost, warnings,
+                    self.balance, self.adjust)
 
 
-def solve(tasks: list[Task], staff: list[Attendant], cfg: dict, warnings=()) -> Plan:
-    plan = Solver(tasks, staff, cfg).solve()
+def solve(tasks: list[Task], staff: list[Attendant], cfg: dict, warnings=(), balances=None) -> Plan:
+    plan = Solver(tasks, staff, cfg, balances).solve()
     plan.warnings[:0] = list(warnings)
     return plan

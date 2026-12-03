@@ -4,6 +4,7 @@
               --status examples/status_2026-12-03.csv \
               --staff examples/staff_2026-12-03.csv --out out --open
   hkplan validate --config ... --status ... --staff ...
+  hkplan standalone --config ... --out dist/planificateur.html   # one file to share
   hkplan ui --config ...        # web UI for the supervisor (opens the browser)
   hkplan serve --config ... [--port 8765]
 """
@@ -16,7 +17,8 @@ import webbrowser
 from pathlib import Path
 
 from . import io as hio
-from .config import inventory_path, load_config
+from . import history
+from .config import data_path, inventory_path, load_config
 from .report import to_csv, to_html, to_json
 from .solver import solve
 
@@ -29,9 +31,9 @@ def prepare(cfg: dict, status_rows, staff_rows, pin_rows=()):
     return rooms, staff, tasks, warnings
 
 
-def run(cfg: dict, status_rows, staff_rows, pin_rows=()):
+def run(cfg: dict, status_rows, staff_rows, pin_rows=(), balances=None):
     _, staff, tasks, warnings = prepare(cfg, status_rows, staff_rows, pin_rows)
-    return solve(tasks, staff, cfg, warnings)
+    return solve(tasks, staff, cfg, warnings, balances)
 
 
 def main(argv=None) -> int:
@@ -48,6 +50,12 @@ def main(argv=None) -> int:
             sp.add_argument("--out", default="out")
             sp.add_argument("--time", type=float, help="solver time limit (s)")
             sp.add_argument("--open", action="store_true", help="open sheets in browser to print")
+            sp.add_argument("--no-history", action="store_true",
+                            help="ignore and don't update the rolling-fairness history (e.g. for tests)")
+    sb = sub.add_parser("standalone", help="build a single offline HTML file to share")
+    sb.add_argument("--config", required=True)
+    sb.add_argument("--out", default="dist/planificateur.html")
+    sb.add_argument("--hotel-name", help="override the hotel name (e.g. for a shareable demo)")
     sv = sub.add_parser("serve", aliases=["ui"], help="web UI + API")
     sv.add_argument("--config", required=True)
     sv.add_argument("--host", default="127.0.0.1")
@@ -57,6 +65,12 @@ def main(argv=None) -> int:
 
     cfg = load_config(a.config)
     try:
+        if a.cmd == "standalone":
+            from .standalone import build
+
+            out = build(a.config, a.out, a.hotel_name)
+            print(f"Built {out} ({out.stat().st_size // 1024} KB) — send this one file; open it by double-click.")
+            return 0
         if a.cmd in ("serve", "ui"):
             from .server import serve
 
@@ -74,7 +88,12 @@ def main(argv=None) -> int:
             return 0
         if a.time:
             cfg["solver"]["time_limit_s"] = a.time
-        plan = run(cfg, status_rows, staff_rows, pin_rows)
+        hist_path = data_path(cfg, "history")
+        use_hist = not a.no_history
+        bal = history.balances(history.load(hist_path), a.date, int(cfg["fairness"]["window_days"])) if use_hist else {}
+        plan = run(cfg, status_rows, staff_rows, pin_rows, bal)
+        if use_hist:
+            history.record(hist_path, a.date, plan)
     except (hio.InputError, ValueError) as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
@@ -86,11 +105,12 @@ def main(argv=None) -> int:
     (out / "plan.json").write_text(to_json(plan, a.date), encoding="utf-8")
 
     print(f"{len(plan.tasks)} rooms -> {len(plan.staff)} attendants   (cost {plan.cost:.1f})")
-    hdr = f"{'attendant':<18}{'cred':>6}{'fl':>3}{'rooms':>6}{'suite':>6}{'dep':>5}{'so':>4}{'lin':>5}{'vip':>5}{'min':>6}"
+    hdr = f"{'attendant':<18}{'bal7d':>6}{'adj':>6}{'cred':>6}{'fl':>3}{'rooms':>6}{'suite':>6}{'dep':>5}{'so':>4}{'lin':>5}{'vip':>5}{'min':>6}"
     print(hdr)
     for s in plan.staff:
         m = plan.metrics[s.id]
-        print(f"{s.name[:17]:<18}{m['credits']:>6.2f}{int(m['floors']):>3}{m['rooms']:>6.0f}{m['suites']:>6.0f}"
+        print(f"{s.name[:17]:<18}{plan.balance[s.id].get('credits', 0):>+6.1f}"
+              f"{plan.adjust[s.id].get('credits', 0):>+6.2f}{m['credits']:>6.2f}{int(m['floors']):>3}{m['rooms']:>6.0f}{m['suites']:>6.0f}"
               f"{m['full']:>5.0f}{m['stayover']:>4.0f}{m['linen']:>5.0f}{m['vip']:>5.0f}{m['minutes']:>6.0f}")
     for w in plan.warnings:
         print("WARNING:", w)

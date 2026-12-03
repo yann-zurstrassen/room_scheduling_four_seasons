@@ -11,6 +11,7 @@ DEFAULTS: dict = {
         "inventory": "rooms.csv",  # relative to the config file
         "roster": "staff_roster.csv",  # team list edited from the UI
         "pins": "pins.csv",  # standing pins edited from the UI
+        "history": "history.json",  # past plans' per-attendant imbalance (CLI)
         "language": "en",  # en | fr
     },
     "rules": {
@@ -61,6 +62,16 @@ DEFAULTS: dict = {
         "hard": 1000000,  # hard-rule violation (must dwarf any balancing cost)
     },
     "solver": {"time_limit_s": 3.0, "seed": 42, "restarts": 4},
+    # Rolling fairness: each attendant's surplus/deficit vs fair share over the last
+    # `window_days` planned days is partly compensated today (zero-sum across the team).
+    "fairness": {
+        "window_days": 7,
+        "carry": 0.5,  # share of the past imbalance to give back today (0 = off)
+        # largest correction per day and per metric (scaled by capacity).
+        # Not "vip": only VIP-trained staff can take VIP rooms, so that imbalance is
+        # structural and correcting it would just fight the skill rule.
+        "max_daily": {"credits": 1.5, "full": 1},
+    },
     # PMS / handwritten code -> canonical flag. Tokens are case-insensitive.
     # Special tokens handled in code: N<k> (night of stay), VIP<k> (service level).
     "status_codes": {

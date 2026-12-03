@@ -148,5 +148,50 @@ class PinTests(unittest.TestCase):
             self.plan([{"attendant": "S0", "rooms": "101", "guest": "X"}])
 
 
+class FairnessTests(unittest.TestCase):
+    def setUp(self):
+        self.rooms = inventory()
+        self.staff = hio.load_staff([{"id": f"S{i}", "name": f"S{i}"} for i in range(4)])
+        self.tasks = hio.load_tasks([{"room": n, "status": "DEP"} for n in self.rooms], self.rooms, self.staff, CFG)
+
+    def test_targets_shift_zero_sum_and_capped(self):
+        from hkplan.solver import CR, Solver
+        s = Solver(self.tasks, self.staff, CFG, {"S0": {"credits": 10}, "S1": {"credits": -1}})
+        adj = [s.adjust[x.id]["credits"] for x in self.staff]
+        self.assertAlmostEqual(sum(adj), 0, places=9)          # day's total unchanged
+        self.assertLess(adj[0], 0)                             # did more before -> less today
+        self.assertGreater(adj[1], 0)
+        self.assertLessEqual(abs(adj[0]), 1.5 * 2)             # capped (cap + zero-sum spread)
+        self.assertAlmostEqual(s.targets[0][CR], s.fair[0][CR] + adj[0])
+
+    def test_plan_follows_adjusted_targets(self):
+        plan = solve(self.tasks, self.staff, CFG, balances={"S0": {"credits": 6}, "S3": {"credits": -6}})
+        self.assertLess(plan.metrics["S0"]["credits"], plan.metrics["S3"]["credits"])
+        self.assertEqual(plan.targets["S0"]["credits"], plan.targets["S3"]["credits"])  # fair share itself unchanged
+
+    def test_off_and_garbage(self):
+        from hkplan.solver import Solver
+        cfg = load_config(None)
+        cfg["fairness"]["carry"] = 0
+        self.assertEqual(Solver(self.tasks, self.staff, cfg, {"S0": {"credits": 5}}).adjust["S0"], {})
+        s = Solver(self.tasks, self.staff, CFG, {"S0": {"credits": "abc"}, "S1": None, "ZZ": {"credits": 3}})
+        self.assertTrue(all(abs(v) < 1e-9 for a in s.adjust.values() for v in a.values()))
+
+    def test_history_window(self):
+        import tempfile
+        from pathlib import Path
+        from hkplan import history
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "h.json"
+            for date in ("2026-12-01", "2026-12-05", "2026-12-08"):
+                history.record(path, date, solve(self.tasks, self.staff, CFG))
+            h = history.load(path)
+            self.assertEqual(sorted(h), ["2026-12-01", "2026-12-05", "2026-12-08"])
+            b = history.balances(h, "2026-12-09", 7)   # window: 12-02 .. 12-08
+            one = history.balances({"2026-12-05": h["2026-12-05"], "2026-12-08": h["2026-12-08"]}, "2026-12-09", 7)
+            self.assertEqual(b, one)                   # 12-01 is outside the window
+            self.assertEqual(history.balances(h, "2026-12-08", 7).keys(), b.keys())
+
+
 if __name__ == "__main__":
     unittest.main()

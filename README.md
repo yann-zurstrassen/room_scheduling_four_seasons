@@ -32,6 +32,28 @@ per attendant, plus a summary page for the supervisor.
 "Fair share" = total × attendant capacity ÷ total capacity. When the totals
 don't divide evenly, counts differ by at most about 1.
 
+## Share it: one file, nothing to install
+
+```bash
+python3 -m hkplan standalone --config config/hotel_des_bergues.toml --out dist/planificateur.html
+```
+
+This builds `dist/planificateur.html` (~95 KB). Send that single file by
+email, USB or Teams.
+
+- **To use it:** double-click the file. It opens in Edge, Chrome, Safari or
+  Firefox and works offline, on Windows, Mac or a tablet.
+- **What's inside:** the full UI, the planner (a JavaScript port of the Python
+  engine, `hkplan/engine.js`) and this hotel's config, room list, team and
+  fixed assignments.
+- **Where data lives:** nothing is sent anywhere. The day's statuses and any
+  team or fixed-assignment edits are saved in that browser on that computer.
+- **Updating:** after changing the config, room list or credit table, rebuild
+  and resend the file. Team edits already made in the browser are kept.
+- **Keeping the engines in sync:** `tests/test_engine_parity.py` runs the JS
+  engine under Node and checks it matches Python on every task, then checks
+  its plans follow the rules. Run it after any change to the rules.
+
 ## The supervisor UI (start here)
 
 ```bash
@@ -64,6 +86,35 @@ This opens `http://localhost:8765` in the browser. Everything runs on this PC.
 
 Room statuses are kept in the browser per date, so a refresh loses nothing.
 The UI never asks for guest data and has nowhere to put it.
+
+## Rolling fairness (multi-day)
+
+The plan looks back over the last 7 planned days, so nobody carries more work
+than the others for long.
+
+- **The balance.** Each person's balance is what they actually did minus their
+  fair share, summed over those days, in credits and in departures.
+- **The correction.** Today's target moves against that balance by half
+  (`carry = 0.5`). A full shift moves at most 1.5 credits and 1 departure a
+  day.
+- **Zero-sum.** The corrections cancel out, so the day's total work is
+  unchanged.
+- **Who is left out.** People on fixed shifts aren't corrected. VIP points
+  aren't balanced either: only VIP-trained staff can take those rooms, so that
+  imbalance comes from the skill rule.
+- **Simulated results.** Over 10 random days, the gap between the most- and
+  least-loaded person dropped from 8.2 to 1.5 credits. In the app over a week
+  it dropped from 6.2 to 0.4. Without the correction, someone with standing
+  pinned rooms drifted to +7 credits over 10 days without ever triggering a
+  daily warning.
+- **Where the history lives.** The UI rebuilds the balance from the plans
+  saved in the browser, and each person's card shows it ("Solde 7 j"). The
+  CLI keeps `config/history.json` (ids and numbers only). Use `--no-history`
+  for test runs.
+- **Test days count separately.** Days filled with "Exemple de test" only feed
+  the balance of other test days.
+- **Settings.** `[fairness]` in the config: `window_days`, `carry` (0 = off)
+  and `max_daily`.
 
 ## Daily inputs (CSV / API)
 

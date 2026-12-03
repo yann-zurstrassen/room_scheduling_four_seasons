@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Housekeeping planner</title>
+<style>
+  :root {
+    --ink: #1b1b1b; --muted: #6b6b6b; --line: #dcdcdc; --bg: #f5f4f1; --card: #fff;
+    --accent: #1f3a5f; --accent-ink: #fff; --warn: #fff3d6; --warn-line: #e3b341; --ok: #e7f5ea; --ok-line: #6aae74;
+    --dep: #f4c7c3; --deparr: #e8a29b; --so: #c9def5; --arr: #d5ecd4; --vd: #f2dfb5; --vc: #ffffff; --ooo: #cfcfcf;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.4 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--accent); color: var(--accent-ink);
+           display: flex; align-items: center; gap: 18px; padding: 10px 20px; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  header input[type=date] { font: inherit; padding: 4px 8px; border-radius: 6px; border: 0; }
+  nav { display: flex; gap: 6px; margin-left: auto; }
+  nav button { background: transparent; color: var(--accent-ink); border: 1px solid rgba(255,255,255,.35);
+               padding: 7px 14px; border-radius: 999px; font: inherit; cursor: pointer; }
+  nav button.active { background: #fff; color: var(--accent); font-weight: 600; }
+  nav .n { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px; border-radius: 999px;
+           background: rgba(255,255,255,.2); font-size: 12px; }
+  nav button.active .n { background: var(--accent); color: #fff; }
+  main { max-width: 1280px; margin: 0 auto; padding: 18px 20px 60px; }
+  section { display: none; } section.active { display: block; }
+  h2 { font-size: 18px; margin: 22px 0 4px; } h2:first-child { margin-top: 4px; }
+  .hint { color: var(--muted); margin: 0 0 12px; font-size: 13.5px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  td input[type=text], td input[type=number], td select { font: inherit; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; width: 100%; background: #fff; }
+  td input[type=checkbox] { width: 20px; height: 20px; }
+  tr.absent td:not(:first-child) { opacity: .4; }
+  button { font: inherit; cursor: pointer; }
+  .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+  .btn:hover { border-color: #aaa; }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  .btn.big { padding: 12px 22px; font-size: 16px; }
+  .btn.danger { color: #a3261b; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .spacer { flex: 1; }
+  .x { border: 0; background: none; font-size: 18px; color: #999; padding: 2px 6px; }
+  .x:hover { color: #a3261b; }
+  .saved { color: var(--ok-line); font-size: 13px; }
+
+  /* rooms board */
+  .brushes { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .brush { padding: 7px 11px; border-radius: 8px; border: 2px solid transparent; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+  .brush.on { border-color: var(--ink); font-weight: 600; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.2); }
+  .stats { display: flex; gap: 14px; flex-wrap: wrap; margin: 12px 0; font-size: 13.5px; color: var(--muted); }
+  .stats b { color: var(--ink); font-size: 15px; }
+  .floor { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+  .floor > button { width: 64px; flex: none; padding: 10px 0; border-radius: 8px; border: 1px dashed #aaa; background: #fff; font-weight: 600; }
+  .floor > button small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+  .tiles { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tile { width: 74px; height: 62px; border-radius: 8px; border: 1px solid rgba(0,0,0,.15); padding: 4px 6px;
+          text-align: left; position: relative; background: var(--vc); line-height: 1.15; }
+  .tile .num { font-weight: 700; font-size: 15px; }
+  .tile .st { font-size: 11px; font-weight: 600; text-transform: uppercase; }
+  .tile .ex { font-size: 11px; color: #333; white-space: nowrap; overflow: hidden; }
+  .tile.suite::after { content: "S"; position: absolute; top: 4px; right: 6px; font-size: 10px; font-weight: 700; color: rgba(0,0,0,.45); }
+  .tile:hover { outline: 2px solid var(--ink); }
+  .b-dep { background: var(--dep); } .b-deparr { background: var(--deparr); } .b-so { background: var(--so); }
+  .b-arr { background: var(--arr); } .b-vd { background: var(--vd); } .b-vc { background: var(--vc); } .b-ooo { background: var(--ooo); }
+
+  /* dialog */
+  dialog { border: 0; border-radius: 14px; padding: 0; width: min(520px, 94vw); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  .dlg { padding: 18px 20px; }
+  .dlg h3 { margin: 0 0 12px; font-size: 20px; }
+  .dlg .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 14px 0 6px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button { padding: 8px 12px; border-radius: 8px; border: 2px solid transparent; box-shadow: inset 0 0 0 1px var(--line); background: #fff; }
+  .seg button.on { border-color: var(--ink); font-weight: 600; }
+  .stepper { display: flex; align-items: center; gap: 8px; }
+  .stepper button { width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 18px; }
+  .stepper b { min-width: 30px; text-align: center; font-size: 18px; }
+  .dlg select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--line); width: 100%; }
+  .dlg footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+  /* plan */
+  .msg { padding: 10px 14px; border-radius: 8px; margin: 12px 0; white-space: pre-wrap; }
+  .msg.warn { background: var(--warn); border: 1px solid var(--warn-line); }
+  .msg.ok { background: var(--ok); border: 1px solid var(--ok-line); }
+  .msg.err { background: #fde5e2; border: 1px solid #d9796c; }
+  .msg ul { margin: 4px 0 0 18px; padding: 0; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; margin-top: 12px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .card h4 { margin: 0; font-size: 16px; display: flex; justify-content: space-between; gap: 8px; }
+  .card .tag { font-size: 11px; font-weight: 600; background: #eee; border-radius: 999px; padding: 2px 8px; }
+  .credit { font-size: 22px; font-weight: 700; }
+  .credit small { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .credit.off { color: #b3541e; }
+  .meta { color: var(--muted); font-size: 12.5px; margin: 2px 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { border: 1px solid rgba(0,0,0,.15); border-radius: 7px; padding: 3px 7px; font-size: 13px; }
+  .chip b { font-weight: 700; } .chip .p { font-size: 11px; }
+  .chip:hover { outline: 2px solid var(--ink); }
+  .empty { color: var(--muted); padding: 30px; text-align: center; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: s 1s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .demo-banner { background: repeating-linear-gradient(45deg, #fff6d9, #fff6d9 12px, #ffeeb8 12px, #ffeeb8 24px);
+                 border: 1px solid #e3b341; border-radius: 8px; padding: 10px 14px; margin: 12px 0; font-weight: 600; }
+  .privacy { font-size: 12px; color: var(--muted); margin-top: 30px; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="hotel">…</h1>
+  <input type="date" id="date">
+  <nav>
+    <button data-tab="team" class="active"><span data-t="tab_team"></span><span class="n" id="n-team">0</span></button>
+    <button data-tab="rooms"><span data-t="tab_rooms"></span><span class="n" id="n-rooms">0</span></button>
+    <button data-tab="plan"><span data-t="tab_plan"></span></button>
+  </nav>
+</header>
+
+<main>
+  <!-- 1. TEAM -->
+  <section id="tab-team" class="active">
+    <h2 data-t="team_title"></h2>
+    <p class="hint" data-t="team_hint"></p>
+    <div class="panel">
+      <table>
+        <thead><tr>
+          <th style="width:70px" data-t="present"></th><th data-t="name"></th><th style="width:90px">ID</th>
+          <th style="width:150px" data-t="shift"></th><th style="width:60px">VIP</th>
+          <th style="width:150px" data-t="floors_allowed"></th><th style="width:90px" data-t="max_floors"></th><th style="width:40px"></th>
+        </tr></thead>
+        <tbody id="roster"></tbody>
+      </table>
+      <div class="row">
+        <button class="btn" id="add-staff" data-t="add_staff"></button>
+        <span class="spacer"></span><span class="saved" id="roster-saved"></span>
+        <button class="btn primary" id="save-roster" data-t="save_team"></button>
+      </div>
+    </div>
+
+    <h2 data-t="pins_title"></h2>
+    <p class="hint" data-t="pins_hint"></p>
+    <div class="panel">
+      <table>
+        <thead><tr><th style="width:220px" data-t="person"></th><th data-t="rooms_col"></th><th style="width:150px" data-t="fixed_shift"></th><th style="width:40px"></th></tr></thead>
+        <tbody id="pins"></tbody>
+      </table>
+      <div class="row">
+        <button class="btn" id="add-pin" data-t="add_pin"></button>
+        <span class="spacer"></span><span class="saved" id="pins-saved"></span>
+        <button class="btn primary" id="save-pins" data-t="save_pins"></button>
+      </div>
+    </div>
+    <div class="row"><span class="spacer"></span><button class="btn primary big" data-go="rooms" data-t="next_rooms"></button></div>
+  </section>
+
+  <!-- 2. ROOMS -->
+  <section id="tab-rooms">
+    <h2 data-t="rooms_title"></h2>
+    <p class="hint" data-t="rooms_hint"></p>
+    <div class="panel">
+      <div class="brushes" id="brushes"></div>
+      <div class="row">
+        <button class="btn" id="demo" data-t="demo"></button>
+        <button class="btn" id="from-yesterday" data-t="from_yesterday"></button>
+        <label class="btn"><span data-t="import_csv"></span><input type="file" id="import" accept=".csv,text/csv" hidden></label>
+        <span class="spacer"></span>
+        <button class="btn danger" id="reset-day" data-t="reset_day"></button>
+      </div>
+    </div>
+    <div id="demo-rooms"></div>
+    <div class="stats" id="stats"></div>
+    <div id="msg-rooms"></div>
+    <div id="board"></div>
+    <div class="row"><span class="spacer"></span><button class="btn primary big" data-go="plan" data-t="next_plan"></button></div>
+  </section>
+
+  <!-- 3. PLAN -->
+  <section id="tab-plan">
+    <h2 data-t="plan_title"></h2>
+    <p class="hint" data-t="plan_hint"></p>
+    <div class="row">
+      <button class="btn primary big" id="generate" data-t="generate"></button>
+      <button class="btn big" id="preview" data-t="preview" disabled></button>
+      <button class="btn big" id="print" data-t="print" disabled></button>
+      <button class="btn big" id="csv" data-t="download_csv" disabled></button>
+    </div>
+    <div id="demo-plan"></div>
+    <div id="msg-plan"></div>
+    <div class="cards" id="cards"><div class="empty" data-t="no_plan"></div></div>
+  </section>
+
+  <p class="privacy"><span data-t="privacy"></span> <span id="build"></span></p>
+</main>
+
+<dialog id="room-dlg"><div class="dlg">
+  <h3 id="rd-title"></h3>
+  <div class="lbl" data-t="status"></div><div class="seg" id="rd-base"></div>
+  <div id="rd-night-box"><div class="lbl" data-t="night_of_stay"></div>
+    <div class="stepper"><button id="rd-n-minus">−</button><b id="rd-night">1</b><button id="rd-n-plus">+</button>
+    <span class="hint" id="rd-linen" style="margin:0 0 0 8px"></span></div></div>
+  <div class="lbl" data-t="service_level"></div><div class="seg" id="rd-vip"></div>
+  <div class="lbl" data-t="notes"></div><div class="seg" id="rd-flags"></div>
+  <div class="lbl" data-t="assign_to"></div><select id="rd-assign"></select>
+  <footer><button class="btn primary" id="rd-close" data-t="done"></button></footer>
+</div></dialog>
+
+<dialog id="move-dlg"><div class="dlg">
+  <h3 id="mv-title"></h3>
+  <div class="lbl" data-t="move_to"></div><select id="mv-to"></select>
+  <p class="hint" style="margin-top:10px" data-t="move_hint"></p>
+  <footer><button class="btn" id="mv-cancel" data-t="cancel"></button><button class="btn primary" id="mv-ok" data-t="move"></button></footer>
+</div></dialog>
+
+<dialog id="ask-dlg"><div class="dlg">
+  <p id="ask-msg" style="font-size:16px;margin:4px 0 0"></p>
+  <footer><button class="btn" id="ask-no" data-t="cancel"></button><button class="btn primary" id="ask-yes" data-t="done"></button></footer>
+</div></dialog>
+
+<dialog id="preview-dlg" style="width:min(960px,96vw)"><div class="dlg">
+  <iframe id="preview-frame" title="preview" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:8px;background:#ddd"></iframe>
+  <footer><button class="btn primary" id="preview-close" data-t="done"></button></footer>
+</div></dialog>
+
+<script>window.HKPLAN_EMBED = {"version": "0.1.0", "built": "2026-12-03", "config": {"hotel": {"name": "Four Seasons Hotel des Bergues Geneva", "language": "fr"}, "rules": {"max_floors_per_attendant": 2, "linen_on_departure": true, "linen_every_nights": 3, "shift_minutes": 450, "vip_skill_from_level": 2, "require_vip_skill": true, "shift_credits": 14}, "credits": {"full": {"room": 1.0, "suite": 2.0}, "stayover": {"room": 0.5, "suite": 1.0}, "check": {"room": 0.25, "suite": 0.25}, "linen_extra": 0.0, "vip_extra": [0.0, 0.0, 0.25, 0.5]}, "minutes": {"full": {"room": 40, "suite": 70}, "stayover": {"room": 25, "suite": 40}, "check": {"room": 10, "suite": 15}, "linen_extra": 10, "vip_multiplier": [1.0, 1.15, 1.3, 1.5]}, "weights": {"credits": 30, "credits_unit": 0.25, "suites": 2, "rooms": 2, "full": 8, "stayover": 8, "linen": 6, "vip": 4, "minutes": 0, "minutes_unit": 15, "extra_floor": 3, "overload_per_minute": 0.5, "overload_per_credit": 20, "hard": 1000000}, "solver": {"time_limit_s": 3, "seed": 42, "restarts": 4}, "fairness": {"window_days": 7, "carry": 0.5, "max_daily": {"credits": 1.5, "full": 1}}, "status_codes": {"DEP": "departure", "CO": "departure", "ARR": "arrival", "SO": "stayover", "OCC": "stayover", "VD": "vacant_dirty", "VC": "vacant_clean", "VAC": "vacant_clean", "OOO": "out_of_order", "OOS": "out_of_order", "DND": "dnd", "RUSH": "rush", "ECI": "early_checkin", "LCO": "late_checkout", "LIN": "linen", "NOLIN": "no_linen", "GREEN": "no_linen", "C/O": "departure", "DUE": "arrival"}}, "inventory": [{"number": "101", "floor": 1, "category": "suite", "size_factor": 1.3, "section": "lake", "credits": null}, {"number": "102", "floor": 1, "category": "suite", "size_factor": 1.3, "section": "lake", "credits": null}, {"number": "103", "floor": 1, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "104", "floor": 1, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "105", "floor": 1, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "106", "floor": 1, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "107", "floor": 1, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "108", "floor": 1, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "109", "floor": 1, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "110", "floor": 1, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "111", "floor": 1, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "112", "floor": 1, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "113", "floor": 1, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "114", "floor": 1, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "115", "floor": 1, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "116", "floor": 1, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "117", "floor": 1, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "118", "floor": 1, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "201", "floor": 2, "category": "suite", "size_factor": 1.3, "section": "lake", "credits": null}, {"number": "202", "floor": 2, "category": "suite", "size_factor": 1.3, "section": "lake", "credits": null}, {"number": "203", "floor": 2, "category": "suite", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "204", "floor": 2, "category": "suite", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "205", "floor": 2, "category": "suite", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "206", "floor": 2, "category": "suite", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "207", "floor": 2, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "208", "floor": 2, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "209", "floor": 2, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "210", "floor": 2, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "211", "floor": 2, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "212", "floor": 2, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "213", "floor": 2, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "214", "floor": 2, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "215", "floor": 2, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "216", "floor": 2, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "217", "floor": 2, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "218", "floor": 2, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "219", "floor": 2, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "220", "floor": 2, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "301", "floor": 3, "category": "suite", "size_factor": 1.3, "section": "lake", "credits": null}, {"number": "302", "floor": 3, "category": "suite", "size_factor": 1.3, "section": "lake", "credits": null}, {"number": "303", "floor": 3, "category": "suite", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "304", "floor": 3, "category": "suite", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "305", "floor": 3, "category": "suite", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "306", "floor": 3, "category": "suite", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "307", "floor": 3, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "308", "floor": 3, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "309", "floor": 3, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "310", "floor": 3, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "311", "floor": 3, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "312", "floor": 3, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "313", "floor": 3, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "314", "floor": 3, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "315", "floor": 3, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "316", "floor": 3, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "317", "floor": 3, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "318", "floor": 3, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "319", "floor": 3, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "320", "floor": 3, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "401", "floor": 4, "category": "suite", "size_factor": 1.3, "section": "lake", "credits": null}, {"number": "402", "floor": 4, "category": "suite", "size_factor": 1.3, "section": "lake", "credits": null}, {"number": "403", "floor": 4, "category": "suite", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "404", "floor": 4, "category": "suite", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "405", "floor": 4, "category": "suite", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "406", "floor": 4, "category": "suite", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "407", "floor": 4, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "408", "floor": 4, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "409", "floor": 4, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "410", "floor": 4, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "411", "floor": 4, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "412", "floor": 4, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "413", "floor": 4, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "414", "floor": 4, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "415", "floor": 4, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "416", "floor": 4, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "417", "floor": 4, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "418", "floor": 4, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "419", "floor": 4, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "420", "floor": 4, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "501", "floor": 5, "category": "suite", "size_factor": 1.3, "section": "lake", "credits": null}, {"number": "502", "floor": 5, "category": "suite", "size_factor": 1.3, "section": "lake", "credits": null}, {"number": "503", "floor": 5, "category": "suite", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "504", "floor": 5, "category": "suite", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "505", "floor": 5, "category": "suite", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "506", "floor": 5, "category": "suite", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "507", "floor": 5, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "508", "floor": 5, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "509", "floor": 5, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "510", "floor": 5, "category": "room", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "511", "floor": 5, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "512", "floor": 5, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "513", "floor": 5, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "514", "floor": 5, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "515", "floor": 5, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "516", "floor": 5, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "517", "floor": 5, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "518", "floor": 5, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "519", "floor": 5, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "520", "floor": 5, "category": "room", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "601", "floor": 6, "category": "suite", "size_factor": 2.0, "section": "lake", "credits": null}, {"number": "602", "floor": 6, "category": "suite", "size_factor": 2.0, "section": "lake", "credits": null}, {"number": "603", "floor": 6, "category": "suite", "size_factor": 2.0, "section": "lake", "credits": null}, {"number": "604", "floor": 6, "category": "suite", "size_factor": 1.4, "section": "lake", "credits": null}, {"number": "605", "floor": 6, "category": "suite", "size_factor": 1.4, "section": "lake", "credits": null}, {"number": "606", "floor": 6, "category": "suite", "size_factor": 1.4, "section": "lake", "credits": null}, {"number": "607", "floor": 6, "category": "suite", "size_factor": 1.4, "section": "lake", "credits": null}, {"number": "608", "floor": 6, "category": "suite", "size_factor": 1.4, "section": "lake", "credits": null}, {"number": "609", "floor": 6, "category": "suite", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "610", "floor": 6, "category": "suite", "size_factor": 1.0, "section": "lake", "credits": null}, {"number": "611", "floor": 6, "category": "suite", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "612", "floor": 6, "category": "suite", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "613", "floor": 6, "category": "suite", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "614", "floor": 6, "category": "suite", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "615", "floor": 6, "category": "suite", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "616", "floor": 6, "category": "suite", "size_factor": 1.0, "section": "city", "credits": null}, {"number": "617", "floor": 6, "category": "suite", "size_factor": 1.0, "section": "city", "credits": null}], "roster": [{"id": "HK01", "name": "Ana", "capacity": "1", "skills": "vip", "max_floors": "", "floors": ""}, {"id": "HK02", "name": "Bruno", "capacity": "1", "skills": "vip", "max_floors": "", "floors": ""}, {"id": "HK03", "name": "Chiara", "capacity": "1", "skills": "", "max_floors": "", "floors": ""}, {"id": "HK04", "name": "Dalia", "capacity": "1", "skills": "vip", "max_floors": "", "floors": ""}, {"id": "HK05", "name": "Elif", "capacity": "1", "skills": "", "max_floors": "", "floors": ""}, {"id": "HK06", "name": "Fatou", "capacity": "1", "skills": "", "max_floors": "", "floors": ""}, {"id": "HK07", "name": "Goran", "capacity": "1", "skills": "", "max_floors": "", "floors": ""}, {"id": "HK08", "name": "Hélène", "capacity": "0.5", "skills": "", "max_floors": "", "floors": "1 2"}, {"id": "HK09", "name": "Inês", "capacity": "1", "skills": "vip", "max_floors": "", "floors": ""}, {"id": "HK10", "name": "Jonas", "capacity": "1", "skills": "", "max_floors": "", "floors": ""}, {"id": "HK11", "name": "Kenza", "capacity": "1", "skills": "", "max_floors": "", "floors": ""}], "pins": [{"attendant": "HK01", "rooms": "601-605", "fixed": "yes"}, {"attendant": "HK09", "rooms": "606 607", "fixed": ""}, {"attendant": "HK05", "rooms": "101 102", "fixed": ""}], "report": {"labels": {"en": {"sheet": "Daily room assignment", "summary": "Supervisor summary", "attendant": "Attendant", "floors": "Floors", "rooms": "Rooms", "suites": "Suites", "full": "Departures", "stayover": "Stayovers", "linen": "Linen", "vip": "VIP pts", "minutes": "Est. min", "credits": "Credits", "order": "#", "room": "Room", "floor": "Fl.", "type": "Type", "task": "Task", "flags": "Notes", "start": "Start", "end": "End", "ok": "Done", "suite": "Suite", "room_t": "Room", "t_full": "Departure", "t_stayover": "Stayover", "t_check": "Check", "night": "night", "warnings": "Warnings", "fair": "fair share", "total": "Total", "signature": "Supervisor check", "nowarn": "No warnings — all rules met.", "remarks": "Remarks (maintenance, lost & found, minibar…)", "pinned": "Pinned", "fixed": "fixed shift", "balance": "7-day balance"}, "fr": {"sheet": "Attribution des chambres du jour", "summary": "Récapitulatif gouvernante", "attendant": "Femme/valet de chambre", "floors": "Étages", "rooms": "Chambres", "suites": "Suites", "full": "Départs", "stayover": "Recouches", "linen": "Linge", "vip": "Pts VIP", "minutes": "Min. est.", "credits": "Crédits", "order": "#", "room": "Ch.", "floor": "Ét.", "type": "Type", "task": "Tâche", "flags": "Notes", "start": "Début", "end": "Fin", "ok": "Fait", "suite": "Suite", "room_t": "Chambre", "t_full": "Départ", "t_stayover": "Recouche", "t_check": "Contrôle", "night": "nuit", "warnings": "Alertes", "fair": "part équitable", "total": "Total", "signature": "Contrôle gouvernante", "nowarn": "Aucune alerte — toutes les règles respectées.", "remarks": "Remarques (technique, objets trouvés, minibar…)", "pinned": "Attribuée", "fixed": "planning fixe", "balance": "Solde 7 j"}}, "flags": {"en": {"rush": "RUSH", "early_checkin": "Early arrival", "late_checkout": "Late c/o", "dnd": "DND – retry", "arrival": "Arrival today", "no_linen": "Green: no linen"}, "fr": {"rush": "URGENT", "early_checkin": "Arrivée tôt", "late_checkout": "Départ tardif", "dnd": "DND – repasser", "arrival": "Arrivée ce jour", "no_linen": "Green : pas de linge"}}, "css": "\n@page { size: A4; margin: 12mm; }\n* { box-sizing: border-box; }\nbody { font: 11pt/1.35 -apple-system, \"Helvetica Neue\", Arial, sans-serif; color: #111; margin: 0; }\n.page { page-break-after: always; padding: 4mm 0; }\n.page:last-child { page-break-after: auto; }\nheader { display: flex; justify-content: space-between; align-items: flex-end;\n         border-bottom: 2px solid #111; padding-bottom: 3mm; margin-bottom: 4mm; }\nh1 { font-size: 18pt; margin: 0; }\nh2 { font-size: 12pt; margin: 0; font-weight: normal; color: #444; }\n.meta { text-align: right; font-size: 10pt; color: #444; }\n.kpis { display: flex; gap: 3mm; margin-bottom: 4mm; flex-wrap: wrap; }\n.kpi { border: 1px solid #999; border-radius: 2mm; padding: 1.5mm 3mm; min-width: 22mm; }\n.kpi b { display: block; font-size: 14pt; }\n.kpi span { font-size: 8pt; color: #555; text-transform: uppercase; letter-spacing: .03em; }\ntable { width: 100%; border-collapse: collapse; }\nth, td { border: 1px solid #999; padding: 1.6mm 2mm; text-align: left; vertical-align: middle; }\nth { background: #eee; font-size: 9pt; text-transform: uppercase; letter-spacing: .03em; }\ntd.num, th.num { text-align: right; }\ntd.box { width: 14mm; }\ntr.prio td { font-weight: bold; }\n.vip { letter-spacing: -1px; }\n.floorbreak td { border-top: 2px solid #111; }\n.remarks { margin-top: 5mm; border: 1px solid #999; height: 28mm; padding: 2mm; font-size: 9pt; color: #555; }\n.sign { margin-top: 4mm; font-size: 9pt; color: #555; }\n.warn { background: #fff4d6; border: 1px solid #e0b040; padding: 3mm; margin-top: 4mm; }\n.ok { background: #e8f6ea; border: 1px solid #6aae74; padding: 3mm; margin-top: 4mm; }\n.small { font-size: 8.5pt; color: #555; }\n@media screen { body { background: #ddd; } .page { background: #fff; width: 210mm; min-height: 297mm;\n  margin: 8mm auto; padding: 12mm; box-shadow: 0 1px 6px rgba(0,0,0,.25); } }\n"}};</script>
+<script>
+/* hkplan engine — JavaScript port of status.py, io.py (validation + pins),
+ * solver.py and report.py, used by the standalone single-file app.
+ * Keep in sync with the Python package; tests/test_engine_parity.py checks it.
+ * No guest data: only room numbers, status codes, night counters, service level.
+ */
+"use strict";
+const HKEngine = (() => {
+  const METRICS = ["suites", "rooms", "full", "stayover", "linen", "vip", "minutes", "credits"];
+  const K = METRICS.length, MIN = 6, CR = 7;
+  const UNITS = { minutes: "minutes_unit", credits: "credits_unit" };
+  const SPLIT = /[\s+|,;]+/;
+  const TRUE = new Set(["1", "true", "yes", "y", "oui", "x"]);
+  const STATUS_COLUMNS = new Set(["room", "status", "night", "vip", "assign_to"]);
+  const STAFF_COLUMNS = new Set(["id", "name", "capacity", "skills", "max_floors", "floors"]);
+  const PIN_COLUMNS = new Set(["attendant", "rooms", "fixed"]);
+
+  class InputError extends Error {}
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  // Same as Python's round(x, d): decided on the exact binary value, exact ties to even.
+  // (toFixed rounds exact ties up: 40.25 -> 40.3, where Python gives 40.2.)
+  const rnd = (x, d) => {
+    x = Number(x);
+    if (!Number.isFinite(x)) return x;
+    const [ip, fp] = Math.abs(x).toFixed(Math.min(100, d + 80)).split("."); // exact decimal expansion
+    const keep = fp.slice(0, d), rest = fp.slice(d);
+    let up;
+    if (rest[0] !== "5") up = rest[0] > "5";
+    else up = /[1-9]/.test(rest.slice(1)) || +(keep.slice(-1) || ip.slice(-1)) % 2 === 1;
+    let v = Number(ip + "." + (keep || "0"));
+    if (up) v = Number((v + 10 ** -d).toFixed(d));
+    return x < 0 ? -v : v;
+  };
+  const str = (v) => (v == null ? "" : String(v)).trim();
+  const cmp = (a, b) => { for (let i = 0; i < a.length; i++) { if (a[i] < b[i]) return -1; if (a[i] > b[i]) return 1; } return 0; };
+  const sortKey = (r) => { const m = r.number.match(/\d+/); return [r.floor, m ? +m[0] : 0, r.number]; };
+  const routeKey = (t) => {
+    const f = t.flags;
+    const prio = f.has("rush") || f.has("early_checkin") ? 0 : f.has("late_checkout") || f.has("dnd") ? 2 : 1;
+    return [prio, ...sortKey(t.room)];
+  };
+
+  // ---------------------------------------------------------------- status
+  function parseStatus(text, cfg) {
+    const flags = new Set(); let night = null, vip = 0;
+    for (const tok of str(text).toUpperCase().split(SPLIT).filter(Boolean)) {
+      let m;
+      if (has(cfg.status_codes, tok)) flags.add(cfg.status_codes[tok]);
+      else if ((m = tok.match(/^N(\d{1,3})$/))) night = +m[1];
+      else if ((m = tok.match(/^VIP(\d)$/))) vip = +m[1];
+      else throw new InputError(`unknown status token '${tok}'`);
+    }
+    return { flags, night, vip };
+  }
+
+  function buildTask(room, status, cfg, night = null, vip = null, lockedTo = null) {
+    const p = parseStatus(status, cfg);
+    night = night ?? p.night; vip = vip ?? p.vip;
+    const f = p.flags;
+    if (f.has("out_of_order")) return null;
+    let clean;
+    if (f.has("departure") || f.has("vacant_dirty")) clean = "full";
+    else if (f.has("stayover")) clean = "stayover";
+    else if (f.has("arrival")) clean = "check";
+    else return null;
+    const rules = cfg.rules, mins = cfg.minutes, every = +rules.linen_every_nights;
+    let linen = clean === "full" ? !!rules.linen_on_departure
+      : clean === "stayover" ? !!(night && every && night % every === 0) : false;
+    if (f.has("linen")) linen = true;
+    if (f.has("no_linen") && clean === "stayover") linen = false;
+    const mult = mins.vip_multiplier;
+    vip = Math.max(0, Math.min(parseInt(vip, 10) || 0, mult.length - 1));
+    let minutes = mins[clean][room.category] * room.size_factor;
+    if (linen) minutes += mins.linen_extra;
+    minutes *= mult[vip];
+    const cr = cfg.credits, baseFull = cr.full[room.category];
+    const factor = room.credits && baseFull ? room.credits / baseFull : room.size_factor;
+    let credits = cr[clean][room.category] * factor;
+    if (linen) credits += cr.linen_extra;
+    credits += cr.vip_extra[Math.min(vip, cr.vip_extra.length - 1)];
+    return { room, clean, linen, vip, flags: f, minutes: rnd(minutes, 1), credits: rnd(credits, 2),
+             night, locked_to: lockedTo || null, raw_status: str(status) };
+  }
+
+  // ---------------------------------------------------------------- inputs
+  function checkColumns(rows, allowed, required, what) {
+    const cols = new Set();
+    for (const r of rows) for (const k of Object.keys(r)) cols.add(k);
+    const extra = [...cols].filter((c) => !allowed.has(c)).sort();
+    if (extra.length) throw new InputError(`${what}: column(s) not allowed: ${extra.join(", ")}. (Guest data must never be imported.)`);
+    const missing = [...required].filter((c) => !cols.has(c));
+    if (rows.length && missing.length) throw new InputError(`${what}: missing column(s) ${missing.join(", ")}`);
+  }
+  const intOr = (v, d) => { v = str(v); if (!v) return d; if (!/^-?\d+$/.test(v)) throw new InputError(`not a whole number: '${v}'`); return +v; };
+  const floatOr = (v, d) => { v = str(v); if (!v) return d; const n = Number(v); if (!Number.isFinite(n)) throw new InputError(`not a number: '${v}'`); return n; };
+  const words = (v) => str(v).replace(/[;,]/g, " ").split(/\s+/).filter(Boolean);
+
+  function loadInventory(list) {
+    const rooms = {};
+    for (const r of list) rooms[String(r.number)] = { number: String(r.number), floor: +r.floor, category: r.category,
+      size_factor: r.size_factor ?? 1, section: r.section || "", credits: r.credits ?? null };
+    return rooms;
+  }
+
+  function loadStaff(rows) {
+    checkColumns(rows, STAFF_COLUMNS, ["id", "name"], "staff");
+    const seen = new Set(), staff = [];
+    for (const r of rows) {
+      const id = str(r.id);
+      if (!id) throw new InputError("staff: empty id");
+      if (seen.has(id)) throw new InputError(`staff: duplicate id ${id}`);
+      seen.add(id);
+      staff.push({ id, name: str(r.name), capacity: floatOr(r.capacity, 1),
+        skills: new Set(words(r.skills).map((s) => s.toLowerCase())),
+        max_floors: intOr(r.max_floors, null), floors: words(r.floors).map((f) => intOr(f, null)), fixed: false });
+    }
+    if (!staff.length) throw new InputError("staff: at least one attendant required");
+    return staff;
+  }
+
+  function loadTasks(rows, rooms, staff, cfg) {
+    checkColumns(rows, STATUS_COLUMNS, ["room", "status"], "status");
+    const ids = new Set(staff.map((s) => s.id)), errors = [], seen = new Set(), tasks = [];
+    rows.forEach((r, i) => {
+      const line = i + 2, num = str(r.room);
+      if (!has(rooms, num)) return errors.push(`line ${line}: unknown room '${num}'`);
+      if (seen.has(num)) return errors.push(`line ${line}: room ${num} listed twice`);
+      seen.add(num);
+      const lock = str(r.assign_to) || null;
+      if (lock && !ids.has(lock)) return errors.push(`line ${line}: assign_to '${lock}' is not on today's staff list`);
+      try {
+        const t = buildTask(rooms[num], str(r.status), cfg, intOr(r.night, null), intOr(r.vip, null), lock);
+        if (t) tasks.push(t);
+      } catch (e) { errors.push(`line ${line}: room ${num}: ${e.message}`); }
+    });
+    if (errors.length) throw new InputError("status file errors:\n  " + errors.join("\n  "));
+    return tasks;
+  }
+
+  function expandRooms(spec, rooms) {
+    const out = [], all = Object.values(rooms);
+    for (const tok of words(spec)) {
+      const up = tok.toUpperCase();
+      if (/^F\d+$/.test(up)) {
+        const f = +up.slice(1), hit = all.filter((r) => r.floor === f).sort((a, b) => cmp(sortKey(a), sortKey(b)));
+        if (!hit.length) throw new InputError(`pins: no rooms on floor ${f}`);
+        out.push(...hit.map((r) => r.number));
+      } else if (tok.includes("-")) {
+        const [a, b] = tok.split("-", 2);
+        if (!/^\d+$/.test(a) || !/^\d+$/.test(b) || +a > +b) throw new InputError(`pins: bad range '${tok}'`);
+        const hit = Object.keys(rooms).filter((n) => /^\d+$/.test(n) && +a <= +n && +n <= +b).sort((x, y) => x - y);
+        if (!hit.length) throw new InputError(`pins: range '${tok}' matches no room`);
+        out.push(...hit);
+      } else if (has(rooms, tok)) out.push(tok);
+      else throw new InputError(`pins: unknown room '${tok}'`);
+    }
+    return out;
+  }
+
+  function applyPins(rows, rooms, staff, tasks) {
+    checkColumns(rows, PIN_COLUMNS, ["attendant", "rooms"], "pins");
+    const byId = Object.fromEntries(staff.map((s) => [s.id, s])), warnings = [], owner = {};
+    rows.forEach((r, i) => {
+      const sid = str(r.attendant), nums = expandRooms(str(r.rooms), rooms);
+      if (!byId[sid]) { warnings.push(`Pins for ${sid} skipped: not on today's staff list.`); return; }
+      if (TRUE.has(str(r.fixed).toLowerCase())) byId[sid].fixed = true;
+      for (const n of nums) {
+        if (has(owner, n) && owner[n] !== sid) throw new InputError(`pins line ${i + 2}: room ${n} already pinned to ${owner[n]}`);
+        owner[n] = sid;
+      }
+    });
+    const pinned = Object.fromEntries(staff.map((s) => [s.id, 0]));
+    for (const t of tasks) {
+      if (t.locked_to) { pinned[t.locked_to]++; continue; }
+      if (has(owner, t.room.number)) { t.locked_to = owner[t.room.number]; pinned[t.locked_to]++; }
+    }
+    for (const s of staff) if (s.fixed && !pinned[s.id]) warnings.push(`${s.name}: fixed shift but none of the pinned rooms need cleaning today.`);
+    return warnings;
+  }
+
+  // ---------------------------------------------------------------- solver
+  const taskVector = (t) => {
+    const suite = t.room.category === "suite";
+    return [suite ? 1 : 0, suite ? 0 : 1, t.clean === "full" ? 1 : 0, t.clean === "stayover" ? 1 : 0,
+            t.linen ? 1 : 0, t.vip, t.minutes, t.credits];
+  };
+  // seeded PRNG (mulberry32) so a plan is reproducible for a given seed
+  const prng = (seed) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+  class Solver {
+    constructor(tasks, staff, cfg, balances = {}) {
+      Object.assign(this, { tasks, staff, cfg, warnings: [] });
+      const rules = cfg.rules, w = cfg.weights, n = staff.length;
+      this.n = n;
+      this.w = METRICS.map((m) => +w[m] / (+(w[UNITS[m]] ?? 1)) ** 2);
+      this.hard = +w.hard; this.extraFloor = +w.extra_floor;
+      const quota = +(rules.shift_credits || 0);
+      if (quota > 0) { this.loadK = CR; this.overload = +w.overload_per_credit; this.base = quota; }
+      else { this.loadK = MIN; this.overload = +w.overload_per_minute; this.base = +rules.shift_minutes; }
+      this.vecs = tasks.map(taskVector);
+      this.floor = tasks.map((t) => t.room.floor);
+      const idx = Object.fromEntries(staff.map((s, i) => [s.id, i]));
+      this.locked = tasks.map((t) => (t.locked_to ? idx[t.locked_to] : null));
+      this.free = this.locked.map((l, i) => (l === null ? i : -1)).filter((i) => i >= 0);
+
+      const fixedVec = staff.map(() => new Array(K).fill(0));
+      this.locked.forEach((l, t) => { if (l !== null && staff[l].fixed) for (let k = 0; k < K; k++) fixedVec[l][k] += this.vecs[t][k]; });
+      const flex = staff.map((s, i) => (s.fixed ? -1 : i)).filter((i) => i >= 0);
+      if (!flex.length && this.free.length) throw new InputError("every attendant has a fixed shift, but some rooms are not pinned");
+      const caps = staff.map((s) => Math.max(s.capacity, 0.01));
+      const C = flex.reduce((a, i) => a + caps[i], 0) || 1;
+      const pool = [...Array(K).keys()].map((k) => this.vecs.reduce((a, v) => a + v[k], 0) - fixedVec.reduce((a, f) => a + f[k], 0));
+      this.targets = staff.map((s, i) => (s.fixed ? fixedVec[i] : pool.map((p) => (p * caps[i]) / C)));
+      this.fair = this.targets.map((r) => r.slice());
+      this.applyBalances(balances || {}, caps);
+      this.maxf = staff.map((s) => s.max_floors || +rules.max_floors_per_attendant);
+      this.shift = staff.map((s) => this.base * s.capacity);
+
+      const vipFrom = +rules.vip_skill_from_level;
+      const anyVip = staff.some((s) => s.skills.has("vip"));
+      const needVip = !!rules.require_vip_skill && anyVip;
+      if (rules.require_vip_skill && !anyVip && tasks.some((t) => t.vip >= vipFrom))
+        this.warnings.push(`No attendant has the 'vip' skill: level ${vipFrom}+ rooms are spread without it.`);
+      this.pen = tasks.map((t, ti) => {
+        if (this.locked[ti] !== null) return new Array(n).fill(0);
+        return staff.map((s) => {
+          let p = 0;
+          if (s.floors.length && !s.floors.includes(t.room.floor)) p += this.hard;
+          if (needVip && t.vip >= vipFrom && !s.skills.has("vip")) p += this.hard;
+          if (s.fixed) p += this.hard;
+          return p;
+        });
+      });
+      this.rand = prng(+cfg.solver.seed || 42);
+      this.hs = 1;
+    }
+
+    // Rolling fairness (see solver.py _apply_balances): capped, capacity-scaled, zero-sum.
+    applyBalances(balances, caps) {
+      const fc = this.cfg.fairness || {}, carry = +(fc.carry || 0);
+      this.balance = Object.fromEntries(this.staff.map((s) => [s.id, {}]));
+      this.adjust = Object.fromEntries(this.staff.map((s) => [s.id, {}]));
+      const flex = this.staff.map((s, i) => (s.fixed ? -1 : i)).filter((i) => i >= 0);
+      if (!(carry > 0) || flex.length < 2 || typeof balances !== "object") return;
+      for (const [m, cap] of Object.entries(fc.max_daily || {})) {
+        const k = METRICS.indexOf(m); if (k < 0) continue;
+        const raw = {};
+        for (const i of flex) {
+          let b = Number(((balances[this.staff[i].id] || {})[m]) || 0);
+          if (!Number.isFinite(b)) b = 0;
+          this.balance[this.staff[i].id][m] = b;
+          const lim = +cap * caps[i];
+          raw[i] = Math.max(-lim, Math.min(lim, -carry * b));
+        }
+        const mean = flex.reduce((a, i) => a + raw[i], 0) / flex.reduce((a, i) => a + caps[i], 0);
+        for (const i of flex) {
+          const a = raw[i] - caps[i] * mean;
+          this.targets[i][k] = Math.max(0, this.targets[i][k] + a);
+          this.adjust[this.staff[i].id][m] = a;
+        }
+      }
+    }
+
+    term(i, vec, nf, pen) {
+      const tg = this.targets[i], w = this.w; let c = 0;
+      for (let k = 0; k < K; k++) { const d = vec[k] - tg[k]; c += w[k] * d * d; }
+      if (nf > this.maxf[i]) c += this.hard * this.hs * (nf - this.maxf[i]);
+      if (nf > 1) c += this.extraFloor * (nf - 1);
+      const over = vec[this.loadK] - this.shift[i];
+      if (over > 0) c += this.overload * over;
+      return c + pen * this.hs;
+    }
+
+    initState(order) {
+      const n = this.n, assign = new Array(this.tasks.length).fill(-1), load = new Array(n).fill(0);
+      this.locked.forEach((l, t) => { if (l !== null) { assign[t] = l; load[l] += this.vecs[t][CR]; } });
+      const sweep = [...this.free].sort((a, b) => cmp(sortKey(this.tasks[a].room), sortKey(this.tasks[b].room)));
+      let pos = 0;
+      for (const t of sweep) {
+        while (pos < n - 1 && load[order[pos]] >= this.targets[order[pos]][CR]) pos++;
+        let i = order[pos];
+        if (this.pen[t][i] > 0) {
+          const ok = [...Array(n).keys()].filter((j) => this.pen[t][j] === 0);
+          if (ok.length) i = ok.reduce((b, j) => (load[j] - this.targets[j][CR] < load[b] - this.targets[b][CR] ? j : b));
+        }
+        assign[t] = i; load[i] += this.vecs[t][CR];
+      }
+      return assign;
+    }
+
+    build(assign) {
+      const n = this.n, vec = [...Array(n)].map(() => new Array(K).fill(0)), fl = [...Array(n)].map(() => new Map()), pens = new Array(n).fill(0);
+      assign.forEach((i, t) => {
+        const v = this.vecs[t]; for (let k = 0; k < K; k++) vec[i][k] += v[k];
+        fl[i].set(this.floor[t], (fl[i].get(this.floor[t]) || 0) + 1); pens[i] += this.pen[t][i];
+      });
+      return { vec, fl, pens, terms: vec.map((v, i) => this.term(i, v, fl[i].size, pens[i])) };
+    }
+
+    static nfAfter(cnt, rem, add) {
+      let n = cnt.size; if (rem === add) return n;
+      if (rem !== null && cnt.get(rem) === 1) n--;
+      if (add !== null && !cnt.get(add)) n++;
+      return n;
+    }
+    static bump(cnt, f, d) { const v = (cnt.get(f) || 0) + d; if (v) cnt.set(f, v); else cnt.delete(f); }
+
+    async anneal(assign, ms) {
+      const rand = this.rand, n = this.n, free = this.free;
+      this.hs = 1;
+      let { vec, fl, pens, terms } = this.build(assign);
+      let best = terms.reduce((a, b) => a + b, 0), bestAssign = assign.slice();
+      if (n < 2 || !free.length) return [best, bestAssign];
+      const T0 = 20, T1 = 0.02, RELAX = 0.6, hs0 = Math.min(1, 100 / this.hard);
+      const start = performance.now(), end = start + ms;
+      let temp = T0, tracking = false, lastYield = start;
+      this.hs = hs0;
+      terms = vec.map((v, i) => this.term(i, v, fl[i].size, pens[i]));
+      let cur = terms.reduce((a, b) => a + b, 0);
+      const accept = (d) => d <= 0 || rand() < Math.exp(-d / temp);
+      for (let it = 1; ; it++) {
+        if ((it & 1023) === 0) {
+          const now = performance.now();
+          if (now >= end) break;
+          if (now - lastYield > 40) { await new Promise((r) => setTimeout(r, 0)); lastYield = performance.now(); }
+          const frac = (now - start) / ms;
+          temp = T0 * (T1 / T0) ** frac;
+          const hs = frac >= RELAX ? 1 : hs0 ** (1 - frac / RELAX);
+          if (hs !== this.hs) { this.hs = hs; terms = vec.map((v, i) => this.term(i, v, fl[i].size, pens[i])); cur = terms.reduce((a, b) => a + b, 0); }
+          tracking = hs >= 1;
+        }
+        const t = free[Math.floor(rand() * free.length)], a = assign[t], va = this.vecs[t], ft = this.floor[t], r = rand();
+        let b = Math.floor(rand() * (n - 1)); if (b >= a) b++;
+        if (r < 0.06) { // block move: a's movable rooms on floor ft -> b
+          const block = free.filter((x) => assign[x] === a && this.floor[x] === ft);
+          const na = vec[a].slice(), nb = vec[b].slice(); let pa = pens[a], pb = pens[b];
+          for (const x of block) { const vx = this.vecs[x]; for (let k = 0; k < K; k++) { na[k] -= vx[k]; nb[k] += vx[k]; } pa -= this.pen[x][a]; pb += this.pen[x][b]; }
+          const m = block.length;
+          const ta = this.term(a, na, fl[a].size - (fl[a].get(ft) === m ? 1 : 0), pa);
+          const tb = this.term(b, nb, fl[b].size + (fl[b].has(ft) ? 0 : 1), pb);
+          const d = ta + tb - terms[a] - terms[b];
+          if (accept(d)) {
+            for (const x of block) assign[x] = b;
+            vec[a] = na; vec[b] = nb; Solver.bump(fl[a], ft, -m); Solver.bump(fl[b], ft, m);
+            pens[a] = pa; pens[b] = pb; terms[a] = ta; terms[b] = tb; cur += d;
+          }
+        } else if (r < 0.53) { // move one room
+          const na = vec[a].slice(), nb = vec[b].slice();
+          for (let k = 0; k < K; k++) { na[k] -= va[k]; nb[k] += va[k]; }
+          const pa = pens[a] - this.pen[t][a], pb = pens[b] + this.pen[t][b];
+          const ta = this.term(a, na, Solver.nfAfter(fl[a], ft, null), pa);
+          const tb = this.term(b, nb, Solver.nfAfter(fl[b], null, ft), pb);
+          const d = ta + tb - terms[a] - terms[b];
+          if (accept(d)) {
+            assign[t] = b; vec[a] = na; vec[b] = nb; Solver.bump(fl[a], ft, -1); Solver.bump(fl[b], ft, 1);
+            pens[a] = pa; pens[b] = pb; terms[a] = ta; terms[b] = tb; cur += d;
+          }
+        } else { // swap two rooms
+          const u = free[Math.floor(rand() * free.length)], bb = assign[u];
+          if (bb === a) continue;
+          const vu = this.vecs[u], fu = this.floor[u], na = vec[a].slice(), nb = vec[bb].slice();
+          for (let k = 0; k < K; k++) { na[k] += vu[k] - va[k]; nb[k] += va[k] - vu[k]; }
+          const pa = pens[a] - this.pen[t][a] + this.pen[u][a], pb = pens[bb] - this.pen[u][bb] + this.pen[t][bb];
+          const ta = this.term(a, na, Solver.nfAfter(fl[a], ft, fu), pa);
+          const tb = this.term(bb, nb, Solver.nfAfter(fl[bb], fu, ft), pb);
+          const d = ta + tb - terms[a] - terms[bb];
+          if (accept(d)) {
+            assign[t] = bb; assign[u] = a; vec[a] = na; vec[bb] = nb;
+            if (ft !== fu) { Solver.bump(fl[a], ft, -1); Solver.bump(fl[a], fu, 1); Solver.bump(fl[bb], fu, -1); Solver.bump(fl[bb], ft, 1); }
+            pens[a] = pa; pens[bb] = pb; terms[a] = ta; terms[bb] = tb; cur += d;
+          }
+        }
+        if (tracking && cur < best - 1e-9) { best = cur; bestAssign = assign.slice(); }
+      }
+      this.hs = 1;
+      const fin = this.build(assign).terms.reduce((x, y) => x + y, 0);
+      if (fin < best) { best = fin; bestAssign = assign.slice(); }
+      return [best, bestAssign];
+    }
+
+    async solve() {
+      const restarts = Math.max(1, +this.cfg.solver.restarts || 1);
+      const per = (+this.cfg.solver.time_limit_s * 1000) / restarts;
+      let best = Infinity, bestAssign = [];
+      if (!this.tasks.length) best = 0;
+      for (let r = 0; this.tasks.length && r < restarts; r++) {
+        const order = [...Array(this.n).keys()];
+        if (r) for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(this.rand() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+        const [cost, assign] = await this.anneal(this.initState(order), per);
+        if (cost < best) { best = cost; bestAssign = assign; }
+      }
+      return this.plan(bestAssign, best);
+    }
+
+    plan(assign, cost) {
+      const routes = Object.fromEntries(this.staff.map((s) => [s.id, []]));
+      assign.forEach((i, t) => routes[this.staff[i].id].push(this.tasks[t]));
+      for (const r of Object.values(routes)) r.sort((x, y) => cmp(routeKey(x), routeKey(y)));
+      const metrics = {}, targets = {}, warnings = [...this.warnings];
+      const vipFrom = +this.cfg.rules.vip_skill_from_level;
+      const anyVip = this.staff.some((x) => x.skills.has("vip"));
+      this.staff.forEach((s, i) => {
+        const m = Object.fromEntries(METRICS.map((k) => [k, 0]));
+        for (const t of routes[s.id]) taskVector(t).forEach((v, k) => (m[METRICS[k]] += v));
+        m.floors = new Set(routes[s.id].map((t) => t.room.floor)).size;
+        metrics[s.id] = m;
+        targets[s.id] = Object.fromEntries(METRICS.map((k, j) => [k, this.fair[i][j]]));
+        if (m.floors > this.maxf[i]) warnings.push(`${s.name}: ${m.floors} floors (max ${this.maxf[i]}).`);
+        if (!s.fixed) {
+          const pinned = routes[s.id].filter((t) => t.locked_to).reduce((a, t) => a + t.credits, 0), share = this.fair[i][CR];
+          if (pinned > share + 0.5) warnings.push(`${s.name}: pinned rooms alone are ${rnd(pinned, 2)} credits, above the fair share of ${share.toFixed(1)} — others get less.`);
+        }
+        const load = m[METRICS[this.loadK]];
+        if (load > this.shift[i] + 1e-9) warnings.push(`${s.name}: ${rnd(load, 2)} ${this.loadK === CR ? "credits" : "min"} planned vs quota ${rnd(this.shift[i], 2)} — understaffed?`);
+        for (const t of routes[s.id]) {
+          if (s.floors.length && !s.floors.includes(t.room.floor) && !t.locked_to) warnings.push(`${s.name}: room ${t.room.number} outside allowed floors.`);
+          if (!t.locked_to && t.vip >= vipFrom && !s.skills.has("vip") && anyVip && this.cfg.rules.require_vip_skill)
+            warnings.push(`${s.name}: VIP${t.vip} room ${t.room.number} without VIP skill.`);
+        }
+      });
+      return { staff: this.staff, tasks: this.tasks, assignment: routes, metrics, targets, cost, warnings,
+               balance: this.balance, adjust: this.adjust };
+    }
+  }
+
+  // ---------------------------------------------------------------- reports
+  const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;" }[c]));
+  const fmt = (v) => String(rnd(v, 2));
+
+  function toHtml(plan, cfg, date, R) {
+    const lang = cfg.hotel.language || "en";
+    const L = R.labels[lang] || R.labels.en, F = R.flags[lang] || R.flags.en, hotel = esc(cfg.hotel.name);
+    const pages = [summaryPage(plan, L, hotel, date)];
+    for (const s of plan.staff) {
+      const route = plan.assignment[s.id], m = plan.metrics[s.id];
+      const floors = [...new Set(route.map((t) => t.room.floor))].sort((a, b) => a - b);
+      const kpis = ["credits", "rooms", "suites", "full", "stayover", "linen", "minutes"]
+        .map((k) => `<div class="kpi"><b>${fmt(m[k])}</b><span>${L[k]}</span></div>`).join("");
+      let prev = null;
+      const rows = route.map((t, n) => {
+        const flags = ["rush", "early_checkin", "arrival", "late_checkout", "dnd", "no_linen"].filter((f) => t.flags.has(f)).map((f) => F[f]);
+        if (t.locked_to) flags.push(L.pinned);
+        if (t.clean === "stayover" && t.night) flags.unshift(lang === "fr" ? `${t.night}ᵉ ${L.night}` : `${L.night} ${t.night}`);
+        const cls = [];
+        if (routeKey(t)[0] === 0) cls.push("prio");
+        if (prev !== null && t.room.floor !== prev) cls.push("floorbreak");
+        prev = t.room.floor;
+        return `<tr class="${cls.join(" ")}"><td class="num">${n + 1}</td><td><b>${esc(t.room.number)}</b></td>` +
+          `<td class="num">${t.room.floor}</td><td>${t.room.category === "suite" ? L.suite : L.room_t}</td>` +
+          `<td>${L["t_" + t.clean]}</td><td>${t.linen ? "✔" : ""}</td><td class="vip">${"★".repeat(t.vip)}</td>` +
+          `<td>${esc(flags.join(", "))}</td><td class="num">${t.credits}</td><td class="num">${fmt(t.minutes)}</td>` +
+          `<td class="box"></td><td class="box"></td><td class="box"></td></tr>`;
+      }).join("");
+      pages.push(`
+<section class="page">
+  <header>
+    <div><h1>${esc(s.name)}</h1><h2>${L.sheet} · ${hotel}</h2></div>
+    <div class="meta">${esc(date)}<br>${L.floors}: <b>${floors.join(", ") || "—"}</b></div>
+  </header>
+  <div class="kpis">${kpis}</div>
+  <table>
+    <thead><tr><th class="num">${L.order}</th><th>${L.room}</th><th class="num">${L.floor}</th>
+    <th>${L.type}</th><th>${L.task}</th><th>${L.linen}</th><th>VIP</th><th>${L.flags}</th>
+    <th class="num">${L.credits}</th><th class="num">${L.minutes}</th><th>${L.start}</th><th>${L.end}</th><th>${L.ok}</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <div class="remarks">${L.remarks}</div>
+  <div class="sign">${L.signature}: ____________________</div>
+</section>`);
+    }
+    return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><title>${hotel} — ${esc(date)}</title><style>${R.css}</style></head><body>${pages.join("")}</body></html>`;
+  }
+
+  function summaryPage(plan, L, hotel, date) {
+    const cols = ["floors", "credits", "rooms", "suites", "full", "stayover", "linen", "vip", "minutes"];
+    const showBal = Object.values(plan.balance || {}).some((b) => Object.values(b).some((v) => Math.abs(v) > 1e-9));
+    const head = cols.map((c) => `<th class="num">${L[c]}</th>`).join("") + (showBal ? `<th class="num">${L.balance}</th>` : "");
+    const body = plan.staff.map((s) => {
+      const m = plan.metrics[s.id], tg = plan.targets[s.id];
+      const cells = cols.map((c) => (c === "floors" ? `<td class="num">${m[c]}</td>`
+        : `<td class="num">${fmt(m[c])} <span class="small">(${fmt(rnd(tg[c], 1))})</span></td>`)).join("");
+      const b = ((plan.balance || {})[s.id] || {}).credits;
+      const balCell = showBal ? `<td class="num">${b === undefined ? "—" : (b >= 0 ? "+" : "") + b.toFixed(1)}</td>` : "";
+      const tag = s.fixed ? ` · ${L.fixed}` : "";
+      return `<tr><td>${esc(s.name)} <span class='small'>${esc(s.id)}${tag}</span></td>${cells}${balCell}</tr>`;
+    });
+    const tot = cols.slice(1).map((c) => `<td class="num"><b>${fmt(plan.staff.reduce((a, s) => a + plan.metrics[s.id][c], 0))}</b></td>`).join("");
+    body.push(`<tr><td><b>${L.total}</b></td><td></td>${tot}${showBal ? "<td></td>" : ""}</tr>`);
+    const warn = plan.warnings.length
+      ? `<div class="warn"><b>${L.warnings}</b><ul>${plan.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>`
+      : `<div class="ok">${L.nowarn}</div>`;
+    return `
+<section class="page">
+  <header><div><h1>${L.summary}</h1><h2>${hotel}</h2></div><div class="meta">${esc(date)}</div></header>
+  <table><thead><tr><th>${L.attendant}</th>${head}</tr></thead><tbody>${body.join("")}</tbody></table>
+  <p class="small">( ) = ${L.fair}</p>
+  ${warn}
+</section>`;
+  }
+
+  function toCsv(plan) {
+    const q = (v) => { v = String(v); return /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+    const lines = [["attendant_id", "attendant", "order", "room", "floor", "category", "task", "linen", "vip", "flags", "credits", "minutes", "pinned", "status"]];
+    for (const s of plan.staff) plan.assignment[s.id].forEach((t, n) => lines.push([s.id, s.name, n + 1, t.room.number, t.room.floor,
+      t.room.category, t.clean, +t.linen, t.vip, [...t.flags].sort().join(" "), t.credits, t.minutes, t.locked_to ? 1 : 0, t.raw_status]));
+    return lines.map((l) => l.map(q).join(",")).join("\r\n") + "\r\n";
+  }
+
+  function toDict(plan, date) {
+    return {
+      date, cost: rnd(plan.cost, 3), warnings: plan.warnings,
+      attendants: plan.staff.map((s) => ({
+        id: s.id, name: s.name, fixed_shift: s.fixed,
+        metrics: Object.fromEntries(Object.entries(plan.metrics[s.id]).map(([k, v]) => [k, rnd(v, 1)])),
+        fair_share: Object.fromEntries(METRICS.map((k) => [k, rnd(plan.targets[s.id][k], 2)])),
+        balance: Object.fromEntries(Object.entries(plan.balance[s.id] || {}).map(([k, v]) => [k, rnd(v, 2)])),
+        adjust: Object.fromEntries(Object.entries(plan.adjust[s.id] || {}).map(([k, v]) => [k, rnd(v, 2)])),
+        rooms: plan.assignment[s.id].map((t, n) => ({ order: n + 1, room: t.room.number, floor: t.room.floor, category: t.room.category,
+          task: t.clean, linen: t.linen, vip: t.vip, flags: [...t.flags].sort(), credits: t.credits, pinned: !!t.locked_to, minutes: t.minutes })),
+      })),
+    };
+  }
+
+  // ---------------------------------------------------------------- entry point (same as POST /plan?format=bundle)
+  async function planBundle(embed, body) {
+    const cfg = JSON.parse(JSON.stringify(embed.config));
+    const rooms = loadInventory(embed.inventory);
+    const staff = loadStaff(body.staff || []);
+    const tasks = loadTasks(body.statuses || [], rooms, staff, cfg);
+    const pinWarnings = applyPins(body.pins || [], rooms, staff, tasks);
+    const plan = await new Solver(tasks, staff, cfg, body.balances || {}).solve();
+    plan.warnings.unshift(...pinWarnings);
+    const date = String(body.date || new Date().toISOString().slice(0, 10));
+    return { plan: toDict(plan, date), html: toHtml(plan, cfg, date, embed.report), csv: toCsv(plan) };
+  }
+
+  return { InputError, parseStatus, buildTask, loadInventory, loadStaff, loadTasks, expandRooms, applyPins, Solver, planBundle, toHtml, toCsv, toDict };
+})();
+if (typeof module !== "undefined") module.exports = HKEngine;
+
+</script>
+<script>
+"use strict";
+// ---------------------------------------------------------------- i18n
+const I18N = {
+  fr: {
+    tab_team: "1. Équipe", tab_rooms: "2. Chambres", tab_plan: "3. Planning",
+    team_title: "Qui travaille aujourd'hui ?", team_hint: "Cochez les personnes présentes. L'équipe est enregistrée pour les prochains jours ; la présence est propre à la date choisie.",
+    present: "Présent", name: "Nom", shift: "Horaire", floors_allowed: "Étages autorisés", max_floors: "Max étages",
+    full: "Complet", three_q: "3/4", half: "Mi-temps", add_staff: "+ Ajouter une personne", save_team: "Enregistrer l'équipe",
+    pins_title: "Attributions fixes", pins_hint: "Chambres toujours données à la même personne. Exemples : « 601-605 », « 606 607 », « F1 » (tout l'étage 1). « Planning fixe » = la personne fait uniquement ces chambres.",
+    person: "Personne", rooms_col: "Chambres", fixed_shift: "Planning fixe", add_pin: "+ Ajouter une attribution", save_pins: "Enregistrer les attributions",
+    next_rooms: "Suivant : chambres →", next_plan: "Suivant : planning →",
+    rooms_title: "Statut des chambres", rooms_hint: "Choisissez un statut ci-dessous, puis touchez les chambres (ou le numéro d'étage pour tout l'étage). Avec « Détails », touchez une chambre pour régler nuit, VIP et remarques.",
+    demo: "🎲 Exemple de test", demo_confirm: "Remplacer les statuts de cette date par un exemple de test généré au hasard ?",
+    demo_banner: "🧪 DONNÉES DE TEST — statuts générés au hasard pour essayer l'outil. Cliquez à nouveau sur « Exemple de test » pour un autre scénario, ou « Tout effacer ».",
+    demo_done: "Exemple généré : {todo} chambres à faire ({dep} départs, {so} recouches, {arr} arrivées), {vip} VIP2+, {ooo} hors service.",
+    edit: "Détails", from_yesterday: "↺ Reprendre la veille", import_csv: "⤓ Importer CSV (PMS)", reset_day: "Tout effacer",
+    b_dep: "Départ", b_deparr: "Départ + arrivée", b_so: "Recouche", b_arr: "Arrivée (propre)", b_vd: "Vide sale", b_vc: "Vide propre", b_ooo: "Hors service",
+    s_dep: "Dép", s_deparr: "Dép/Arr", s_so: "Rec", s_arr: "Arr", s_vd: "Sale", s_vc: "", s_ooo: "HS",
+    f_rush: "Urgent", f_early_checkin: "Arrivée tôt", f_late_checkout: "Départ tardif", f_dnd: "Ne pas déranger", f_no_linen: "Green (pas de linge)", f_linen: "Changer le linge",
+    status: "Statut", night_of_stay: "Nuit du séjour (ce matin)", service_level: "Niveau de service", notes: "Remarques", assign_to: "Attribuer à",
+    auto: "— Automatique —", done: "OK", linen_today: "Changement de linge aujourd'hui", no_linen_today: "Pas de changement de linge",
+    to_clean: "à faire", rooms_word: "chambres", linen_word: "linge",
+    plan_title: "Planning du jour", plan_hint: "Générez le planning, vérifiez, déplacez une chambre si besoin (touchez-la), puis imprimez. Le planning tient compte des 7 derniers jours : qui a eu plus de travail reçoit un peu moins aujourd'hui, et inversement.",
+    bal: "Solde 7 j", bal_adj: "aujourd'hui", bal_none: "pas d'historique",
+    generate: "⚙ Générer le planning", print: "🖨 Imprimer les feuilles", preview: "👁 Aperçu des feuilles",
+    print_dl: "⤓ Feuilles à imprimer", dl_done: "Fichier enregistré : ouvrez-le puis imprimez (Ctrl/Cmd + P).", dl_fail: "Téléchargement impossible ici : {e}", download_csv: "⤓ CSV", no_plan: "Pas encore de planning pour cette date.",
+    planning: "Calcul…", fair: "part équitable", credits: "crédits", floors: "Étages", fixed_tag: "Planning fixe",
+    n_rooms: "ch.", n_suites: "suites", n_dep: "départs", n_so: "recouches", n_linen: "linge", min: "min",
+    move_to: "Déplacer vers", move_hint: "Les autres chambres restent où elles sont. La chambre restera attribuée à cette personne si vous regénérez.", move: "Déplacer", cancel: "Annuler",
+    room: "Chambre", suite: "Suite", all_ok: "Toutes les règles sont respectées.", warnings: "À vérifier",
+    no_staff: "Aucune personne présente : cochez l'équipe à l'onglet 1.", no_tasks: "Aucune chambre à faire : renseignez les statuts à l'onglet 2.",
+    confirm_reset: "Effacer tous les statuts de chambres pour cette date ?", no_yesterday: "Aucune donnée pour la veille.",
+    confirm_yesterday: "Remplacer les statuts du jour par ceux de la veille (recouches +1 nuit, arrivées → recouches, départs → vides) ?",
+    imported: "Importé : {n} chambres.", import_err: "Erreurs d'import :", dropped_pin: "Attribution ignorée (personne absente) : chambre {r}",
+    saved: "Enregistré ✓", unsaved: "Modifications non enregistrées", plan_stale: "Les données ont changé depuis ce planning — regénérez avant d'imprimer.",
+    privacy: "Aucune donnée client : seuls les numéros de chambre et les statuts sont utilisés. Tout reste sur cet ordinateur.",
+  },
+  en: {
+    tab_team: "1. Team", tab_rooms: "2. Rooms", tab_plan: "3. Plan",
+    team_title: "Who is working today?", team_hint: "Tick who is present. The team list is saved for future days; presence is per date.",
+    present: "Present", name: "Name", shift: "Shift", floors_allowed: "Allowed floors", max_floors: "Max floors",
+    full: "Full", three_q: "3/4", half: "Half", add_staff: "+ Add person", save_team: "Save team",
+    pins_title: "Fixed assignments", pins_hint: "Rooms always given to the same person. Examples: \"601-605\", \"606 607\", \"F1\" (all of floor 1). \"Fixed shift\" = that person does only these rooms.",
+    person: "Person", rooms_col: "Rooms", fixed_shift: "Fixed shift", add_pin: "+ Add assignment", save_pins: "Save assignments",
+    next_rooms: "Next: rooms →", next_plan: "Next: plan →",
+    rooms_title: "Room status", rooms_hint: "Pick a status below, then tap rooms (or a floor number for the whole floor). With \"Details\", tap a room to set night, VIP and notes.",
+    demo: "🎲 Test example", demo_confirm: "Replace this date's statuses with a randomly generated test example?",
+    demo_banner: "🧪 TEST DATA — randomly generated statuses to try the tool. Click \"Test example\" again for another scenario, or \"Clear all\".",
+    demo_done: "Example generated: {todo} rooms to do ({dep} departures, {so} stayovers, {arr} arrivals), {vip} VIP2+, {ooo} out of order.",
+    edit: "Details", from_yesterday: "↺ Start from yesterday", import_csv: "⤓ Import CSV (PMS)", reset_day: "Clear all",
+    b_dep: "Departure", b_deparr: "Departure + arrival", b_so: "Stayover", b_arr: "Arrival (clean)", b_vd: "Vacant dirty", b_vc: "Vacant clean", b_ooo: "Out of order",
+    s_dep: "Dep", s_deparr: "Dep/Arr", s_so: "Stay", s_arr: "Arr", s_vd: "Dirty", s_vc: "", s_ooo: "OOO",
+    f_rush: "Rush", f_early_checkin: "Early arrival", f_late_checkout: "Late check-out", f_dnd: "Do not disturb", f_no_linen: "Green (no linen)", f_linen: "Change linen",
+    status: "Status", night_of_stay: "Night of stay (this morning)", service_level: "Service level", notes: "Notes", assign_to: "Assign to",
+    auto: "— Automatic —", done: "Done", linen_today: "Linen change today", no_linen_today: "No linen change",
+    to_clean: "to do", rooms_word: "rooms", linen_word: "linen",
+    plan_title: "Today's plan", plan_hint: "Generate the plan, check it, move a room if needed (tap it), then print. The plan looks back 7 days: whoever had more work gets a little less today, and vice versa.",
+    bal: "7-day balance", bal_adj: "today", bal_none: "no history",
+    generate: "⚙ Generate plan", print: "🖨 Print sheets", preview: "👁 Preview sheets",
+    print_dl: "⤓ Sheets to print", dl_done: "File saved: open it, then print (Ctrl/Cmd + P).", dl_fail: "Download not possible here: {e}", download_csv: "⤓ CSV", no_plan: "No plan yet for this date.",
+    planning: "Planning…", fair: "fair share", credits: "credits", floors: "Floors", fixed_tag: "Fixed shift",
+    n_rooms: "rooms", n_suites: "suites", n_dep: "dep.", n_so: "stay", n_linen: "linen", min: "min",
+    move_to: "Move to", move_hint: "All other rooms stay where they are. The room stays with this person if you regenerate.", move: "Move", cancel: "Cancel",
+    room: "Room", suite: "Suite", all_ok: "All rules met.", warnings: "Please check",
+    no_staff: "Nobody is marked present: tick the team in tab 1.", no_tasks: "No rooms to clean: set statuses in tab 2.",
+    confirm_reset: "Clear all room statuses for this date?", no_yesterday: "No data for the previous day.",
+    confirm_yesterday: "Replace today's statuses with yesterday's (stayovers +1 night, arrivals → stayovers, departures → vacant)?",
+    imported: "Imported: {n} rooms.", import_err: "Import errors:", dropped_pin: "Assignment ignored (person absent): room {r}",
+    saved: "Saved ✓", unsaved: "Unsaved changes", plan_stale: "Data changed since this plan — regenerate before printing.",
+    privacy: "No guest data: only room numbers and statuses are used. Everything stays on this computer.",
+  },
+};
+let L = I18N.fr;
+const t = (k, vars) => { let s = L[k] ?? k; for (const v in vars || {}) s = s.replace(`{${v}}`, vars[v]); return s; };
+const $ = (s, el = document) => el.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "text") e.textContent = v; else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null) e.append(c);
+  return e;
+};
+
+// ---------------------------------------------------------------- model
+const BASES = [
+  { k: "dep", tok: "DEP" }, { k: "deparr", tok: "DEP ARR" }, { k: "so", tok: "SO" }, { k: "arr", tok: "VC ARR" },
+  { k: "vd", tok: "VD" }, { k: "vc", tok: "VC" }, { k: "ooo", tok: "OOO" },
+];
+const FLAGS = [
+  { k: "rush", tok: "RUSH", icon: "⚡" }, { k: "early_checkin", tok: "ECI", icon: "⏰" }, { k: "late_checkout", tok: "LCO", icon: "🕓" },
+  { k: "dnd", tok: "DND", icon: "⛔" }, { k: "no_linen", tok: "GREEN", icon: "🌿" }, { k: "linen", tok: "LIN", icon: "🧺" },
+];
+const TASK_BASE = { full: "dep", stayover: "so", check: "arr" };
+
+// in-page confirm (the Claude artifact viewer blocks window.confirm/alert)
+function ask(msg, okOnly = false) {
+  return new Promise(res => {
+    const d = $("#ask-dlg");
+    $("#ask-msg").textContent = msg;
+    $("#ask-no").style.display = okOnly ? "none" : "";
+    $("#ask-yes").onclick = () => { d.close(); res(true); };
+    $("#ask-no").onclick = () => { d.close(); res(false); };
+    d.oncancel = () => res(false);
+    d.showModal();
+  });
+}
+// inside the Claude artifact viewer, printing and <a download> are blocked: use its downloads capability
+const IN_VIEWER = !!(window.claude && typeof window.claude.use === "function");
+let downloads = null;
+if (IN_VIEWER) window.claude.use("downloads").then(d => { downloads = d; renderPlan(); }).catch(() => {});
+
+let setup = null;          // from server
+let roster = [];           // team rows (editable)
+let pins = [];             // standing pins rows (editable)
+let day = null;            // {rooms:{num:{base,night,vip,flags,assign_to}}, present:{id:bool}, plan, bundle, stale}
+let brush = "edit";
+let editing = null;
+
+const roomInfo = () => Object.fromEntries(setup.rooms.map(r => [r.room, r]));
+const blankRoom = () => ({ base: "vc", night: 1, vip: 0, flags: [], assign_to: "" });
+const dateKey = d => `hkplan:day:${d}`;
+const localDate = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+const shiftDate = (iso, days) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + days); return localDate(d); };
+
+// Rolling fairness: sum each person's (done - fair share) over the saved plans of the
+// previous days. Test-example days only count towards other test days, and vice versa.
+function computeBalances() {
+  const fc = setup.fairness || {}, win = +fc.window_days || 0, metrics = Object.keys(fc.max_daily || {});
+  const out = {};
+  if (!win || !(+fc.carry > 0)) return out;
+  for (let d = 1; d <= win; d++) {
+    let prev; try { prev = JSON.parse(localStorage.getItem(dateKey(shiftDate(curDate(), -d)))); } catch { prev = null; }
+    if (!prev || !prev.plan || !!prev.demo !== !!day.demo) continue;
+    for (const a of prev.plan.attendants) {
+      if (a.fixed_shift) continue;
+      const acc = out[a.id] ||= {};
+      for (const m of metrics) acc[m] = (acc[m] || 0) + ((a.metrics[m] || 0) - (a.fair_share[m] || 0));
+    }
+  }
+  return out;
+}
+const curDate = () => $("#date").value;
+
+function loadDay(d) {
+  try { day = JSON.parse(localStorage.getItem(dateKey(d))); } catch { day = null; }
+  if (day && day.plan && !day.bundle) day.plan = null;
+  if (!day) day = { rooms: {}, present: {}, plan: null, bundle: null, stale: false };
+  for (const r of setup.rooms) day.rooms[r.room] ||= blankRoom();
+}
+function saveDay(markStale = true) {
+  if (markStale && day.plan) day.stale = true;
+  try { localStorage.setItem(dateKey(curDate()), JSON.stringify(day)); } catch (e) { console.warn(e); }
+}
+function isPresent(id) { return day.present[id] !== false; }
+
+function statusString(s) {
+  const p = [BASES.find(b => b.k === s.base).tok];
+  if (s.base === "so" && s.night) p.push("N" + s.night);
+  if (s.vip > 0) p.push("VIP" + s.vip);
+  for (const f of FLAGS) if (s.flags.includes(f.k)) p.push(f.tok);
+  return p.join(" ");
+}
+function linenDue(s) {
+  if (s.flags.includes("linen")) return true;
+  if (["dep", "deparr", "vd"].includes(s.base)) return true;
+  if (s.base === "so" && !s.flags.includes("no_linen")) return s.night % setup.linen_every_nights === 0;
+  return false;
+}
+
+// parse a PMS status string back into the board model (uses the hotel's code map)
+function parseStatus(text) {
+  const canon = new Set(), s = blankRoom(), bad = [];
+  for (const tok of text.toUpperCase().split(/[\s+|,;]+/).filter(Boolean)) {
+    let m;
+    if (setup.status_codes[tok]) canon.add(setup.status_codes[tok]);
+    else if ((m = tok.match(/^N(\d{1,3})$/))) s.night = +m[1];
+    else if ((m = tok.match(/^VIP(\d)$/))) s.vip = Math.min(3, +m[1]);
+    else bad.push(tok);
+  }
+  if (canon.has("out_of_order")) s.base = "ooo";
+  else if ((canon.has("departure") || canon.has("vacant_dirty")) && canon.has("arrival")) s.base = "deparr";
+  else if (canon.has("departure")) s.base = "dep";
+  else if (canon.has("vacant_dirty")) s.base = "vd";
+  else if (canon.has("stayover")) s.base = "so";
+  else if (canon.has("arrival")) s.base = "arr";
+  else s.base = "vc";
+  s.flags = FLAGS.map(f => f.k).filter(k => canon.has(k));
+  return { s, bad };
+}
+
+function parseCSV(text) {
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === "," || c === ";") { row.push(cur); cur = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+    else cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  const nonEmpty = rows.filter(r => r.some(x => x.trim()));
+  if (!nonEmpty.length) return [];
+  const head = nonEmpty[0].map(h => h.trim().toLowerCase().replace(/^﻿/, ""));
+  return nonEmpty.slice(1).map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
+}
+
+// ---------------------------------------------------------------- API
+// Two modes: served by the Python app (fetch the local server), or standalone
+// single file (window.HKPLAN_EMBED + HKEngine inlined; data kept in this browser).
+const EMBED = window.HKPLAN_EMBED || null;
+async function localApi(method, path, body) {
+  const key = k => `hkplan:${k}:${EMBED.config.hotel.name}`;
+  const read = (k, d) => { try { return JSON.parse(localStorage.getItem(key(k))) ?? d; } catch { return d; } };
+  try {
+    if (method === "GET" && path === "/api/setup") {
+      const cfg = EMBED.config;
+      return { hotel: cfg.hotel.name, language: cfg.hotel.language || "en",
+        rooms: EMBED.inventory.map(r => ({ room: r.number, floor: r.floor, category: r.category })),
+        status_codes: cfg.status_codes, linen_every_nights: cfg.rules.linen_every_nights, fairness: cfg.fairness,
+        roster: read("roster", EMBED.roster), pins: read("pins", EMBED.pins) };
+    }
+    if (method === "PUT" && path === "/api/roster") {
+      HKEngine.loadStaff(body.rows);
+      try { localStorage.setItem(key("roster"), JSON.stringify(body.rows)); } catch {} return { ok: true };
+    }
+    if (method === "PUT" && path === "/api/pins") {
+      const rooms = HKEngine.loadInventory(EMBED.inventory);
+      const rows = body.rows.filter(r => String(r.rooms || "").trim());
+      for (const r of rows) HKEngine.expandRooms(r.rooms, rooms);
+      try { localStorage.setItem(key("pins"), JSON.stringify(rows)); } catch {} return { ok: true };
+    }
+    if (method === "POST" && path.startsWith("/plan")) return await HKEngine.planBundle(EMBED, body);
+  } catch (e) { throw new Error(e.message); }
+  throw new Error("not found: " + path);
+}
+async function api(method, path, body) {
+  if (EMBED) return localApi(method, path, body);
+  const res = await fetch(path, {
+    method, headers: body ? { "Content-Type": "application/json" } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+
+// ---------------------------------------------------------------- tabs
+function showTab(name) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("active", s.id === "tab-" + name));
+  if (name === "rooms") renderBoard();
+  if (name === "plan") renderPlan();
+  window.scrollTo(0, 0);
+}
+function renderCounts() {
+  $("#n-team").textContent = roster.filter(r => isPresent(r.id)).length;
+  $("#n-rooms").textContent = Object.values(day.rooms).filter(s => !["vc", "ooo"].includes(s.base)).length;
+}
+
+// ---------------------------------------------------------------- team
+function capLabel(v) { return { "1": t("full"), "0.75": t("three_q"), "0.5": t("half") }[String(+v || 1)] || v; }
+function renderRoster() {
+  const tb = $("#roster"); tb.replaceChildren();
+  roster.forEach((r, i) => {
+    const set = (k, v) => { r[k] = v; markDirty("roster"); };
+    const caps = ["1", "0.75", "0.5"]; const cur = String(+r.capacity || 1); if (!caps.includes(cur)) caps.push(cur);
+    const tr = el("tr", { class: isPresent(r.id) ? "" : "absent" },
+      el("td", {}, el("input", { type: "checkbox", checked: isPresent(r.id), onchange: e => { day.present[r.id] = e.target.checked; saveDay(); renderRoster(); renderCounts(); } })),
+      el("td", {}, el("input", { type: "text", value: r.name || "", oninput: e => set("name", e.target.value) })),
+      el("td", {}, el("input", { type: "text", value: r.id || "", oninput: e => set("id", e.target.value.trim()) })),
+      el("td", {}, el("select", { onchange: e => set("capacity", e.target.value) },
+        caps.map(c => el("option", { value: c, selected: c === cur, text: capLabel(c) })))),
+      el("td", {}, el("input", { type: "checkbox", checked: /\bvip\b/i.test(r.skills || ""),
+        onchange: e => set("skills", e.target.checked ? "vip" : "") })),
+      el("td", {}, el("input", { type: "text", value: r.floors || "", placeholder: "ex. 1 2", oninput: e => set("floors", e.target.value) })),
+      el("td", {}, el("input", { type: "number", min: 1, max: 9, value: r.max_floors || "", placeholder: "2", oninput: e => set("max_floors", e.target.value) })),
+      el("td", {}, el("button", { class: "x", title: "×", text: "×", onclick: () => { roster.splice(i, 1); markDirty("roster"); renderRoster(); } })),
+    );
+    tb.append(tr);
+  });
+  renderCounts();
+}
+function renderPins() {
+  const tb = $("#pins"); tb.replaceChildren();
+  pins.forEach((p, i) => {
+    tb.append(el("tr", {},
+      el("td", {}, el("select", { onchange: e => { p.attendant = e.target.value; markDirty("pins"); } },
+        el("option", { value: "", text: "—" }),
+        roster.map(r => el("option", { value: r.id, selected: r.id === p.attendant, text: `${r.name} (${r.id})` })))),
+      el("td", {}, el("input", { type: "text", value: p.rooms || "", placeholder: "601-605 F2", oninput: e => { p.rooms = e.target.value; markDirty("pins"); } })),
+      el("td", {}, el("input", { type: "checkbox", checked: /^(1|true|yes|y|oui|x)$/i.test(p.fixed || ""), onchange: e => { p.fixed = e.target.checked ? "yes" : ""; markDirty("pins"); } })),
+      el("td", {}, el("button", { class: "x", text: "×", onclick: () => { pins.splice(i, 1); markDirty("pins"); renderPins(); } })),
+    ));
+  });
+}
+function markDirty(which) {
+  $(`#${which}-saved`).textContent = t("unsaved"); $(`#${which}-saved`).style.color = "#b3541e";
+  if (day.plan) { day.stale = true; saveDay(false); }
+}
+async function save(which) {
+  const box = $(`#${which}-saved`);
+  try {
+    const rows = which === "roster" ? roster : pins.filter(p => p.attendant && (p.rooms || "").trim());
+    await api("PUT", `/api/${which}`, { rows });
+    box.textContent = t("saved"); box.style.color = "";
+    if (which === "roster") renderPins();
+  } catch (e) { box.textContent = e.message; box.style.color = "#a3261b"; }
+}
+
+// ---------------------------------------------------------------- rooms board
+function renderBrushes() {
+  const b = $("#brushes"); b.replaceChildren();
+  const mk = (k, label, sw) => el("button", { class: "brush" + (brush === k ? " on" : ""), onclick: () => { brush = k; renderBrushes(); } },
+    sw ? el("span", { class: "sw b-" + k }) : null, label);
+  b.append(mk("edit", "✎ " + t("edit")));
+  for (const base of BASES) b.append(mk(base.k, t("b_" + base.k), true));
+}
+function tileFor(num) {
+  const s = day.rooms[num], info = roomInfo()[num];
+  const ex = [];
+  if (s.base === "so") ex.push("N" + s.night);
+  if (s.vip) ex.push("★".repeat(s.vip));
+  for (const f of FLAGS) if (s.flags.includes(f.k)) ex.push(f.icon);
+  if (s.assign_to) ex.push("📌" + s.assign_to);
+  if (linenDue(s) && s.base === "so") ex.push("🧺");
+  return el("button", { class: `tile b-${s.base}${info.category === "suite" ? " suite" : ""}`, title: statusString(s),
+    onclick: () => { if (brush === "edit") openRoom(num); else { applyBase(s, brush); saveDay(); renderBoard(); } } },
+    el("div", { class: "num", text: num }), el("div", { class: "st", text: t("s_" + s.base) }), el("div", { class: "ex", text: ex.join(" ") }));
+}
+function applyBase(s, base) { s.base = base; }
+function renderBoard() {
+  renderBrushes();
+  const floors = {};
+  for (const r of setup.rooms) (floors[r.floor] ||= []).push(r.room);
+  const board = $("#board"); board.replaceChildren();
+  for (const f of Object.keys(floors).sort((a, b) => a - b)) {
+    board.append(el("div", { class: "floor" },
+      el("button", { title: brush === "edit" ? "" : t("b_" + brush), onclick: () => {
+        if (brush === "edit") return; floors[f].forEach(n => applyBase(day.rooms[n], brush)); saveDay(); renderBoard();
+      } }, String(f), el("small", { text: `${floors[f].length} ${t("rooms_word")}` })),
+      el("div", { class: "tiles" }, floors[f].map(tileFor))));
+  }
+  renderStats(); renderCounts(); renderDemoBanners();
+}
+function renderStats() {
+  const c = {}; let linen = 0, vip = 0;
+  for (const s of Object.values(day.rooms)) { c[s.base] = (c[s.base] || 0) + 1; if (!["vc", "ooo"].includes(s.base) && linenDue(s)) linen++; if (s.vip >= 2 && !["vc","ooo"].includes(s.base)) vip++; }
+  const todo = Object.values(day.rooms).filter(s => !["vc", "ooo"].includes(s.base)).length;
+  const st = $("#stats"); st.replaceChildren(
+    el("span", {}, el("b", { text: todo }), " " + t("to_clean")),
+    ...BASES.filter(b => c[b.k]).map(b => el("span", {}, el("span", { class: "sw b-" + b.k }), el("b", { text: c[b.k] }), " " + t("b_" + b.k))),
+    el("span", {}, "🧺 ", el("b", { text: linen }), " " + t("linen_word")),
+    el("span", {}, "★★ ", el("b", { text: vip }), " VIP2+"),
+  );
+}
+function openRoom(num) {
+  editing = num; const s = day.rooms[num], info = roomInfo()[num];
+  $("#rd-title").textContent = `${info.category === "suite" ? t("suite") : t("room")} ${num} · ${info.floor}`;
+  const redraw = () => openRoom(num);
+  $("#rd-base").replaceChildren(...BASES.map(b => el("button", { class: s.base === b.k ? "on" : "", onclick: () => { applyBase(s, b.k); saveDay(); redraw(); } },
+    el("span", { class: "sw b-" + b.k }), t("b_" + b.k))));
+  $("#rd-night-box").style.display = s.base === "so" ? "" : "none";
+  $("#rd-night").textContent = s.night;
+  $("#rd-linen").textContent = linenDue(s) ? "🧺 " + t("linen_today") : t("no_linen_today");
+  $("#rd-vip").replaceChildren(...[0, 1, 2, 3].map(v => el("button", { class: s.vip === v ? "on" : "", onclick: () => { s.vip = v; saveDay(); redraw(); } }, v ? "★".repeat(v) : "—")));
+  $("#rd-flags").replaceChildren(...FLAGS.map(f => el("button", { class: s.flags.includes(f.k) ? "on" : "", onclick: () => {
+    s.flags = s.flags.includes(f.k) ? s.flags.filter(x => x !== f.k) : [...s.flags, f.k]; saveDay(); redraw(); } }, f.icon + " " + t("f_" + f.k))));
+  const sel = $("#rd-assign"); sel.replaceChildren(el("option", { value: "", text: t("auto") }),
+    ...roster.filter(r => isPresent(r.id) || r.id === s.assign_to).map(r => el("option", { value: r.id, selected: r.id === s.assign_to, text: `${r.name} (${r.id})` })));
+  sel.onchange = () => { s.assign_to = sel.value; saveDay(); };
+  if (!$("#room-dlg").open) $("#room-dlg").showModal();
+}
+$("#rd-n-minus").onclick = () => { const s = day.rooms[editing]; s.night = Math.max(1, s.night - 1); saveDay(); openRoom(editing); };
+$("#rd-n-plus").onclick = () => { const s = day.rooms[editing]; s.night = Math.min(365, s.night + 1); saveDay(); openRoom(editing); };
+$("#rd-close").onclick = () => $("#room-dlg").close();
+$("#room-dlg").addEventListener("close", () => { editing = null; renderBoard(); });
+
+// ---------------------------------------------------------------- test example
+function rng(seed) { // mulberry32
+  return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+async function demoDay() {
+  const hasData = Object.values(day.rooms).some(s => s.base !== "vc" || s.flags.length || s.vip);
+  if (hasData && !(await ask(t("demo_confirm")))) return;
+  const r = rng(Date.now() & 0x7fffffff);
+  const pick = (weights) => { let x = r() * weights.reduce((a, b) => a + b, 0); for (let i = 0; i < weights.length; i++) if ((x -= weights[i]) < 0) return i; return weights.length - 1; };
+  const c = { dep: 0, so: 0, arr: 0, vip: 0, ooo: 0, todo: 0 };
+  for (const room of setup.rooms) {
+    const n = blankRoom(), suite = room.category === "suite";
+    // ~85 % occupancy, ~25 % of rooms check out, half of those re-let the same day
+    n.base = ["ooo", "dep", "deparr", "so", "arr", "vd", "vc"][pick([2, 12, 13, 52, 8, 3, 10])];
+    if (n.base === "so") n.night = 1 + pick([22, 20, 16, 12, 9, 7, 5, 3, 2, 2, 1, 1]);
+    if (["so", "deparr", "arr"].includes(n.base)) n.vip = pick(suite ? [50, 22, 17, 11] : [76, 14, 7, 3]);
+    const f = [];
+    if (n.base === "so") { if (r() < 0.06) f.push("dnd"); if (r() < 0.10) f.push("no_linen"); }
+    if (["deparr", "arr"].includes(n.base)) { if (r() < 0.12) f.push("early_checkin"); if (r() < 0.07) f.push("rush"); }
+    if (["dep", "deparr"].includes(n.base) && r() < 0.10) f.push("late_checkout");
+    n.flags = f;
+    day.rooms[room.room] = n;
+    if (n.base === "ooo") c.ooo++;
+    if (!["vc", "ooo"].includes(n.base)) c.todo++;
+    if (n.base === "dep" || n.base === "deparr" || n.base === "vd") c.dep++;
+    if (n.base === "so") c.so++;
+    if (n.base === "deparr" || n.base === "arr") c.arr++;
+    if (n.vip >= 2) c.vip++;
+  }
+  day.demo = true;
+  saveDay(); renderBoard();
+  $("#msg-rooms").replaceChildren(el("div", { class: "msg ok", text: t("demo_done", c) }));
+}
+function renderDemoBanners() {
+  for (const id of ["#demo-rooms", "#demo-plan"])
+    $(id).replaceChildren(...(day.demo ? [el("div", { class: "demo-banner", text: t("demo_banner") })] : []));
+}
+
+async function fromYesterday() {
+  let prev; try { prev = JSON.parse(localStorage.getItem(dateKey(shiftDate(curDate(), -1)))); } catch { prev = null; }
+  if (!prev) return ask(t("no_yesterday"), true);
+  if (!(await ask(t("confirm_yesterday")))) return;
+  for (const r of setup.rooms) {
+    const p = prev.rooms[r.room] || blankRoom(), n = blankRoom();
+    if (p.base === "so") Object.assign(n, { base: "so", night: (p.night || 1) + 1, vip: p.vip });
+    else if (p.base === "deparr" || p.base === "arr") Object.assign(n, { base: "so", night: 1, vip: p.vip });
+    else if (p.base === "ooo") n.base = "ooo";
+    else n.base = "vc";
+    day.rooms[r.room] = n;
+  }
+  day.demo = !!prev.demo;
+  saveDay(); renderBoard();
+}
+async function importCSV(file) {
+  const rows = parseCSV(await file.text()), info = roomInfo(), errs = []; let n = 0;
+  rows.forEach((r, i) => {
+    const num = r.room || r.chambre || r["room number"] || "";
+    if (!info[num]) { errs.push(`${t("room")} ${num || "?"} (l. ${i + 2})`); return; }
+    const { s, bad } = parseStatus(r.status || r.statut || "");
+    if (bad.length) errs.push(`${num}: ${bad.join(" ")}`);
+    if (r.night) s.night = +r.night || s.night;
+    if (r.vip) s.vip = Math.min(3, +r.vip || 0);
+    s.assign_to = r.assign_to || "";
+    day.rooms[num] = s; n++;
+  });
+  day.demo = false;
+  saveDay(); renderBoard();
+  const box = $("#msg-rooms");
+  box.replaceChildren(el("div", { class: "msg " + (errs.length ? "warn" : "ok") }, t("imported", { n }),
+    errs.length ? el("div", {}, t("import_err"), el("ul", {}, errs.slice(0, 30).map(e => el("li", { text: e })))) : null));
+}
+
+// ---------------------------------------------------------------- plan
+function requestBody(lockAll = null) {
+  const present = roster.filter(r => isPresent(r.id));
+  const ids = new Set(present.map(r => r.id));
+  const dropped = [];
+  const statuses = setup.rooms.map(({ room }) => {
+    const s = day.rooms[room];
+    let assign = lockAll ? (lockAll[room] || "") : s.assign_to;
+    if (assign && !ids.has(assign)) { dropped.push(room); assign = ""; }
+    return { room, status: statusString(s), assign_to: assign };
+  });
+  return { body: { date: day.demo ? `${curDate()} · TEST` : curDate(), statuses, staff: present.map(r => ({ id: r.id, name: r.name, capacity: r.capacity || "1",
+    skills: r.skills || "", max_floors: r.max_floors || "", floors: r.floors || "" })),
+    // after a manual move every room is locked; still send fixed-shift pins so those people stay out of the balancing
+    pins: pins.filter(p => p.attendant && (p.rooms || "").trim() && (!lockAll || /^(1|true|yes|y|oui|x)$/i.test(p.fixed || ""))),
+    balances: computeBalances() }, dropped };
+}
+async function generate(lockAll = null) {
+  const box = $("#msg-plan");
+  if (!roster.some(r => isPresent(r.id))) return box.replaceChildren(el("div", { class: "msg err", text: t("no_staff") }));
+  if (!Object.values(day.rooms).some(s => !["vc", "ooo"].includes(s.base))) return box.replaceChildren(el("div", { class: "msg err", text: t("no_tasks") }));
+  const btn = $("#generate"); btn.disabled = true; btn.replaceChildren(el("span", { class: "spin" }), t("planning"));
+  try {
+    const { body, dropped } = requestBody(lockAll);
+    const res = await api("POST", "/plan?format=bundle", body);
+    day.plan = res.plan; day.bundle = { html: res.html, csv: res.csv }; day.stale = false; day.dropped = dropped;
+    saveDay(false); renderPlan();
+  } catch (e) {
+    box.replaceChildren(el("div", { class: "msg err", text: e.message }));
+  } finally { btn.disabled = false; btn.textContent = t("generate"); }
+}
+function renderPlan() {
+  const box = $("#msg-plan"), cards = $("#cards");
+  renderDemoBanners();
+  $("#print").disabled = $("#csv").disabled = $("#preview").disabled = !day.plan;
+  // in the viewer without the downloads capability, printing and downloads can't work: offer the preview only
+  $("#print").style.display = $("#csv").style.display = IN_VIEWER && !downloads ? "none" : "";
+  $("#print").textContent = downloads ? t("print_dl") : t("print");
+  if (!day.plan) { box.replaceChildren(); cards.replaceChildren(el("div", { class: "empty", text: t("no_plan") })); return; }
+  const p = day.plan, msgs = [];
+  if (day.stale) msgs.push(el("div", { class: "msg warn", text: t("plan_stale") }));
+  const warns = [...(day.dropped || []).map(r => t("dropped_pin", { r })), ...p.warnings];
+  msgs.push(warns.length ? el("div", { class: "msg warn" }, el("b", { text: t("warnings") }), el("ul", {}, warns.map(w => el("li", { text: w }))))
+                         : el("div", { class: "msg ok", text: "✓ " + t("all_ok") }));
+  box.replaceChildren(...msgs);
+  cards.replaceChildren(...p.attendants.map(a => {
+    const m = a.metrics, fair = a.fair_share.credits, adj = (a.adjust || {}).credits || 0;
+    const bal = (a.balance || {}).credits, off = Math.abs(m.credits - (fair + adj)) > 0.5;
+    const sign = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v).toFixed(1);
+    const floors = [...new Set(a.rooms.map(r => r.floor))].sort((x, y) => x - y);
+    return el("div", { class: "card" },
+      el("h4", {}, el("span", { text: a.name }), a.fixed_shift ? el("span", { class: "tag", text: t("fixed_tag") }) : null),
+      el("div", { class: "credit" + (off ? " off" : "") }, `${+m.credits.toFixed(2)} `,
+        el("small", { text: `${t("credits")} · ${t("fair")} ${fair.toFixed(1)}${Math.abs(adj) >= 0.05 ? ` ${sign(adj)} ${t("bal_adj")}` : ""}` })),
+      a.fixed_shift ? null : el("div", { class: "meta", style: "margin:0", text: `${t("bal")} : ${bal === undefined ? t("bal_none") : sign(bal) + " " + t("credits")}` }),
+      el("div", { class: "meta", text: `${t("floors")}: ${floors.join(", ") || "—"} · ${m.rooms} ${t("n_rooms")} · ${m.suites} ${t("n_suites")} · ${m.full} ${t("n_dep")} · ${m.stayover} ${t("n_so")} · ${m.linen} ${t("n_linen")} · ~${Math.round(m.minutes)} ${t("min")}` }),
+      el("div", { class: "chips" }, a.rooms.map(r => el("button", {
+        class: "chip b-" + (TASK_BASE[r.task] || "vc"), title: r.flags.join(", "),
+        onclick: () => openMove(r.room, a.id) },
+        el("b", { text: r.room }), " ", el("span", { class: "p", text: (r.vip ? "★".repeat(r.vip) : "") + (r.linen ? "🧺" : "") + (r.pinned ? "📌" : "") })))));
+  }));
+}
+let moving = null;
+function openMove(room, from) {
+  moving = { room, from };
+  $("#mv-title").textContent = `${t("room")} ${room}`;
+  $("#mv-to").replaceChildren(...day.plan.attendants.map(a => el("option", { value: a.id, selected: a.id === from, text: a.name })));
+  $("#move-dlg").showModal();
+}
+$("#mv-cancel").onclick = () => $("#move-dlg").close();
+$("#mv-ok").onclick = async () => {
+  const to = $("#mv-to").value; $("#move-dlg").close();
+  if (!moving || to === moving.from) return;
+  const lock = {};
+  for (const a of day.plan.attendants) for (const r of a.rooms) lock[r.room] = a.id;
+  lock[moving.room] = to;
+  day.rooms[moving.room].assign_to = to; // the supervisor's decision sticks for this day
+  saveDay(false);
+  await generate(lock);
+};
+async function saveFile(filename, data) {
+  try { await downloads.save({ filename, data }); $("#msg-plan").prepend(el("div", { class: "msg ok", text: t("dl_done") })); }
+  catch (e) { if (e && e.code !== "declined") $("#msg-plan").prepend(el("div", { class: "msg err", text: t("dl_fail", { e: e.message || e.code }) })); }
+}
+function previewSheets() {
+  if (!day.bundle) return;
+  $("#preview-frame").srcdoc = day.bundle.html;
+  $("#preview-dlg").showModal();
+}
+function printSheets() {
+  if (!day.bundle) return;
+  if (downloads) return saveFile(`feuilles_${curDate()}.html`, day.bundle.html);
+  // hidden same-origin frame: works when served and when opened as a local file
+  const f = el("iframe", { style: "position:fixed;right:0;bottom:0;width:0;height:0;border:0", title: "print" });
+  f.onload = () => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000); };
+  f.srcdoc = day.bundle.html;
+  document.body.append(f);
+}
+function downloadCSV() {
+  if (downloads) return saveFile(`planning_${curDate()}.csv`, day.bundle.csv);
+  const a = el("a", { href: URL.createObjectURL(new Blob([day.bundle.csv], { type: "text/csv" })), download: `planning_${curDate()}.csv` });
+  document.body.append(a); a.click(); a.remove();
+}
+
+// ---------------------------------------------------------------- boot
+async function boot() {
+  setup = await api("GET", "/api/setup");
+  L = I18N[setup.language] || I18N.en;
+  document.documentElement.lang = setup.language;
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
+  if (EMBED) $("#build").textContent = `· v${EMBED.version} (${EMBED.built})`;
+  $("#hotel").textContent = setup.hotel; document.title = setup.hotel + " — Housekeeping";
+  roster = setup.roster.map(r => ({ ...r })); pins = setup.pins.map(p => ({ ...p }));
+  $("#date").value = localDate(new Date());
+  loadDay(curDate());
+  $("#date").onchange = () => { loadDay(curDate()); renderRoster(); renderBoard(); renderPlan(); $("#msg-rooms").replaceChildren(); };
+  document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+  document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => showTab(b.dataset.go));
+  $("#add-staff").onclick = () => { const n = roster.length + 1; roster.push({ id: "HK" + String(n).padStart(2, "0"), name: "", capacity: "1", skills: "", floors: "", max_floors: "" }); markDirty("roster"); renderRoster(); };
+  $("#save-roster").onclick = () => save("roster");
+  $("#add-pin").onclick = () => { pins.push({ attendant: "", rooms: "", fixed: "" }); markDirty("pins"); renderPins(); };
+  $("#save-pins").onclick = () => save("pins");
+  $("#reset-day").onclick = async () => { if (await ask(t("confirm_reset"))) { for (const r of setup.rooms) day.rooms[r.room] = blankRoom(); day.demo = false; saveDay(); renderBoard(); } };
+  $("#demo").onclick = demoDay;
+  $("#from-yesterday").onclick = fromYesterday;
+  $("#import").onchange = e => { if (e.target.files[0]) importCSV(e.target.files[0]); e.target.value = ""; };
+  $("#generate").onclick = () => generate();
+  $("#print").onclick = printSheets;
+  $("#preview").onclick = previewSheets;
+  $("#preview-close").onclick = () => $("#preview-dlg").close();
+  $("#csv").onclick = downloadCSV;
+  renderRoster(); renderPins(); renderBoard();
+}
+boot().catch(e => { document.body.prepend(el("div", { class: "msg err", text: "Erreur / Error: " + e.message })); });
+</script>
+</body>
+</html>

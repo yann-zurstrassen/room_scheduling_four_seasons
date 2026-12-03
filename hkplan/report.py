@@ -45,6 +45,7 @@ LABELS = {
         "remarks": "Remarks (maintenance, lost & found, minibar…)",
         "pinned": "Pinned",
         "fixed": "fixed shift",
+        "balance": "7-day balance",
     },
     "fr": {
         "sheet": "Attribution des chambres du jour",
@@ -82,6 +83,7 @@ LABELS = {
         "remarks": "Remarques (technique, objets trouvés, minibar…)",
         "pinned": "Attribuée",
         "fixed": "planning fixe",
+        "balance": "Solde 7 j",
     },
 }
 
@@ -195,7 +197,10 @@ def to_html(plan: Plan, cfg: dict, date: str) -> str:
 
 def _summary_page(plan: Plan, L: dict, hotel: str, date: str) -> str:
     cols = ("floors", "credits", "rooms", "suites", "full", "stayover", "linen", "vip", "minutes")
+    show_bal = any(abs(v) > 1e-9 for b in plan.balance.values() for v in b.values())
     head = "".join(f'<th class="num">{L[c]}</th>' for c in cols)
+    if show_bal:
+        head += f'<th class="num">{L["balance"]}</th>'
     body = []
     for s in plan.staff:
         m, tg = plan.metrics[s.id], plan.targets[s.id]
@@ -206,12 +211,16 @@ def _summary_page(plan: Plan, L: dict, hotel: str, date: str) -> str:
                 cells.append(f'<td class="num">{int(v)}</td>')
             else:
                 cells.append(f'<td class="num">{_fmt(v)} <span class="small">({_fmt(round(tg[c], 1))})</span></td>')
+        if show_bal:
+            b = plan.balance.get(s.id, {}).get("credits")
+            cells.append(f'<td class="num">{"—" if b is None else f"{b:+.1f}"}</td>')
         tag = f" · {L['fixed']}" if s.fixed else ""
         body.append(f"<tr><td>{_e(s.name)} <span class='small'>{_e(s.id)}{tag}</span></td>{''.join(cells)}</tr>")
     tot = {c: sum(plan.metrics[s.id][c] for s in plan.staff) for c in cols if c != "floors"}
     body.append(
         f"<tr><td><b>{L['total']}</b></td><td></td>"
         + "".join(f'<td class="num"><b>{_fmt(tot[c])}</b></td>' for c in cols if c != "floors")
+        + ("<td></td>" if show_bal else "")
         + "</tr>"
     )
     if plan.warnings:
@@ -252,6 +261,8 @@ def to_dict(plan: Plan, date: str) -> dict:
                 "fixed_shift": s.fixed,
                 "metrics": {k: round(v, 1) for k, v in plan.metrics[s.id].items()},
                 "fair_share": {k: round(plan.targets[s.id][k], 2) for k in METRICS},
+                "balance": {k: round(v, 2) for k, v in plan.balance.get(s.id, {}).items()},
+                "adjust": {k: round(v, 2) for k, v in plan.adjust.get(s.id, {}).items()},
                 "rooms": [
                     {
                         "order": n,

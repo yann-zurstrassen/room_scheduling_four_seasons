@@ -10,7 +10,7 @@ POST /plan?format=html  JSON in -> printable sheets
 POST /plan?format=csv   JSON in -> assignments CSV
 POST /plan?format=bundle JSON in -> {"plan": ..., "html": ..., "csv": ...} (one plan, all formats)
 
-/plan body:
+/plan body (balances optional: rolling fairness, {attendant_id: {metric: past surplus}}):
 {
   "date": "2026-12-03",
   "statuses": [{"room": "101", "status": "DEP ARR VIP2"}, ...],
@@ -100,6 +100,7 @@ def serve(cfg: dict, host: str = "127.0.0.1", port: int = 8765, open_browser: bo
                     ],
                     "status_codes": cfg["status_codes"],
                     "linen_every_nights": cfg["rules"]["linen_every_nights"],
+                    "fairness": cfg["fairness"],
                     "roster": _read_optional(data_path(cfg, "roster")),
                     "pins": _read_optional(data_path(cfg, "pins")),
                 }
@@ -136,7 +137,7 @@ def serve(cfg: dict, host: str = "127.0.0.1", port: int = 8765, open_browser: bo
                 body = self._body()
                 date = str(body.get("date") or dt.date.today().isoformat())
                 plan = run(copy.deepcopy(cfg), body.get("statuses", []), body.get("staff", []),
-                           body.get("pins", []))
+                           body.get("pins", []), body.get("balances") or {})
             except PermissionError as e:
                 return self._err(415, str(e))
             except OverflowError as e:

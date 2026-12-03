@@ -16,4 +16,4 @@ build-backend = "setuptools.build_meta"
 packages = ["hkplan"]
 
 [tool.setuptools.package-data]
-hkplan = ["ui.html"]
+hkplan = ["ui.html", "engine.js"]

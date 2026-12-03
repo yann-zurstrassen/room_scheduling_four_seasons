@@ -64,6 +64,15 @@ overload_per_minute = 0.5
 overload_per_credit = 20
 hard = 1000000     # must stay far above every balancing cost
 
+# Rolling fairness: whoever did more than their fair share over the last
+# window_days gets a slightly lighter day today (and vice versa). Zero-sum.
+[fairness]
+window_days = 7
+carry = 0.5                   # share of past imbalance given back per day; 0 = off
+[fairness.max_daily]          # largest daily correction (full shift)
+credits = 1.5
+full = 1                      # departures
+
 [solver]
 time_limit_s = 3
 seed = 42
